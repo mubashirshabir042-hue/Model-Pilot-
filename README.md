@@ -58,7 +58,7 @@ Tests: `cd backend; ..\.venv\Scripts\python.exe -m pytest -q`
 
 ## 3. Using it
 
-1. **Overview**: KPIs, quality leaderboard, the latest recommendation.
+1. **Overview**: filter by task; KPI tiles with sparklines and change vs the previous run; a run trend chart (outcomes, quality, success, cost, latency); a getting-started checklist; the result-outcome donut; the latest recommendation with its score gauge; recent activity and the top agents. The top bar has global search and a bell for things that need attention; the sidebar has a dark/light mode switch.
 2. **Benchmarks**: pick *Cold Email - SaaS Prospects*, *Summarization - Company Reports* or *Support Reply - E-commerce Tickets*. Each shows test cases (JSONB inputs), weighted criteria and participants. Press **Run benchmark**. The **Task categories** card at the bottom lists every task and lets you add a new one.
 3. **Run page**: move the priority sliders (quality / cost / speed / reliability) to see the ranking and explanation change live. **Save** stores it in `comparisons` + `comparison_rankings`. Expand any result to read the agent's output and override a score as a human reviewer.
 4. **SQL Reports**: 12 course queries (JOIN, GROUP BY/HAVING, subqueries, EXISTS, window functions, views). The SQL shown is the SQL that runs.

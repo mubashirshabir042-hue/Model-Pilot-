@@ -61,6 +61,7 @@ def demo_runs():
     authors = ["mubashir@modelpilot.local", "joun@modelpilot.local", "saad@modelpilot.local"]
     for i, b in enumerate(benches[1:]):
         plan.append((b["benchmark_id"], authors[i % len(authors)], "Baseline run", "quality_first"))
+        plan.append((b["benchmark_id"], authors[(i + 1) % len(authors)], "Repeat run", "budget"))
 
     for bench, email, note, preset in plan:
         run_id = run_benchmark(bench, users[email], note)

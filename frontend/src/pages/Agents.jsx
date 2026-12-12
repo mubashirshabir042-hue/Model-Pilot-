@@ -38,7 +38,7 @@ export default function Agents() {
         <p className="muted">Registered agents and their versions (tables <code>agents</code> 1—N <code>agent_versions</code>).</p>
       </div>
       {!data.llm_available && (
-        <div className="notice">LiveLLM Mailer is inactive: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to benchmark a real model.</div>
+        <div className="notice">The LiveLLM agents (real Claude models) are inactive: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to benchmark a real model.</div>
       )}
       <Message />
       <Card>

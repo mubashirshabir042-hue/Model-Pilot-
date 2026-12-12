@@ -9,10 +9,10 @@ import { useUser } from '../App.jsx'
 import { Badge, Card, colorFor, DataTable, Loading, Swatch, useAction, useLoad } from '../components.jsx'
 
 const FACTORS = [
-  ['quality', 'Quality', '#4f46e5'],
-  ['cost', 'Low cost', '#059669'],
-  ['latency', 'Speed', '#0891b2'],
-  ['success', 'Reliability', '#d97706'],
+  ['quality', 'Quality', '#8b5cf6'],
+  ['cost', 'Low cost', '#22c55e'],
+  ['latency', 'Speed', '#06b6d4'],
+  ['success', 'Reliability', '#f59e0b'],
 ]
 
 export default function RunDetail() {
