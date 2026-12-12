@@ -38,7 +38,10 @@ export default function Agents() {
         <p className="muted">Registered agents and their versions (tables <code>agents</code> 1—N <code>agent_versions</code>).</p>
       </div>
       {!data.llm_available && (
-        <div className="notice">LiveLLM Mailer is inactive: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to benchmark a real model.</div>
+        <div className="notice">The LiveLLM agents (real Claude models) are inactive: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to benchmark a real model.</div>
+      )}
+      {!data.groq_available && (
+        <div className="notice">Groq Mailer (real gpt-oss-120b model on Groq) is inactive: add <code>GROQ_API_KEY</code> to <code>.env</code> and rerun <code>setup_db.py</code>.</div>
       )}
       <Message />
       <Card>
@@ -78,7 +81,7 @@ export default function Agents() {
             <label>Adapter
               <select value={form.adapter_type} onChange={set('adapter_type')}>
                 <option value="http">http — agent you host</option>
-                <option value="llm">llm — Claude model</option>
+                <option value="llm">llm — Claude or Groq model</option>
                 <option value="recorded">recorded — manual results</option>
                 <option value="simulated">simulated</option>
               </select>

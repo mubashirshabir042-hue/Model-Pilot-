@@ -4,12 +4,13 @@ CSC204 Database Systems semester project · Saad Sajjad (25SP-033-AI), Mubashir 
 
 ModelPilot gives several AI agents the **same task and the same inputs**. It records quality, cost, latency
 and errors in PostgreSQL, then recommends an agent **for the user's chosen priorities** and explains the
-trade-offs. The first version benchmarks cold-email agents.
+trade-offs. It benchmarks agents of any task category. The demo data has three, each with its own
+benchmark and competing agents: **cold-email generation**, **text summarization** and **customer-support replies**.
 
 | Layer | Tech | Where |
 |---|---|---|
 | Database | PostgreSQL 15+ (14 tables, 9 views, 6 triggers, functions/procedures) | `database/` |
-| Evaluation engine | Python: agent adapters, rule-based scorer, weighted recommender | `backend/app/engine/` |
+| Evaluation engine | Python: agent adapters, per-task kits (prompt + scoring rules), weighted recommender | `backend/app/engine/` |
 | API | FastAPI + psycopg 3 (raw SQL) | `backend/app/` |
 | Dashboard | React + Vite + Recharts | `frontend/` |
 | Docs | ER diagram, normalization, demo script | `docs/` |
@@ -57,25 +58,42 @@ Tests: `cd backend; ..\.venv\Scripts\python.exe -m pytest -q`
 
 ## 3. Using it
 
-1. **Overview**: KPIs, quality leaderboard, the latest recommendation.
-2. **Benchmarks → Cold Email - SaaS Prospects**: test cases (JSONB inputs), weighted criteria, participants. Press **Run benchmark**.
-3. **Run page**: move the priority sliders (quality / cost / speed / reliability) to see the ranking and explanation change live. **Save** stores it in `comparisons` + `comparison_rankings`. Expand any result to read the email and override a score as a human reviewer.
+1. **Overview**: filter by task; KPI tiles with sparklines and change vs the previous run; a run trend chart (outcomes, quality, success, cost, latency); a getting-started checklist; the result-outcome donut; the latest recommendation with its score gauge; recent activity and the top agents. The top bar has global search and a bell for things that need attention; the sidebar has a dark/light mode switch.
+2. **Benchmarks**: pick *Cold Email - SaaS Prospects*, *Summarization - Company Reports* or *Support Reply - E-commerce Tickets*. Each shows test cases (JSONB inputs), weighted criteria and participants. Press **Run benchmark**. The **Task categories** card at the bottom lists every task and lets you add a new one.
+3. **Run page**: move the priority sliders (quality / cost / speed / reliability) to see the ranking and explanation change live. **Save** stores it in `comparisons` + `comparison_rankings`. Expand any result to read the agent's output and override a score as a human reviewer.
 4. **SQL Reports**: 12 course queries (JOIN, GROUP BY/HAVING, subqueries, EXISTS, window functions, views). The SQL shown is the SQL that runs.
 5. The **Acting as** menu switches users. Viewers are read-only, which demonstrates roles.
 
-## 4. Agents
+## 4. Task categories
+
+The database is task-agnostic: a task is a row in `tasks`, test inputs are JSONB, and criteria are rows.
+What differs per task lives in one **task kit** in `backend/app/engine/task_kits.py`: the prompt every agent
+receives, the scoring rule for each criterion name, the simulated demo agent, and an input template.
+
+| Task | Input (JSONB) | Auto-scored criteria |
+|---|---|---|
+| Cold Email Generation | prospect, company, pain point, product, goal | Personalization, Clarity, Call To Action, Professional Tone, Conciseness |
+| Text Summarization | document, key points, word limit | Coverage, Faithfulness, Conciseness, Readability |
+| Support Reply | customer, order, issue, resolution steps | Empathy, Resolution, Personalization, Professional Tone, Conciseness |
+| *any new task* | any JSON object (optional `max_words`) | Relevance, Clarity/Readability, Conciseness, Professional Tone (generic kit) |
+
+A task added from the UI works at once with the generic kit. Criteria with other names are scored by a
+human reviewer. A version can only join a benchmark of its own task (trigger `participant_task_match`).
+
+## 5. Agents
 
 | Adapter | Meaning |
 |---|---|
-| `simulated` | Deterministic demo agents driven by a profile in `agent_versions.config`. Free and repeatable. Used by the 4 seeded agents. |
+| `simulated` | Deterministic demo agents driven by a profile in `agent_versions.config`. Free and repeatable. Used by all seeded demo agents (4 per benchmark). |
 | `recorded` | Replays manually entered outputs (`config.recorded_outputs`). |
 | `http` | An agent your team hosts: `POST {prompt, input}` → `{output}`. |
-| `llm` | A real Claude model via the Anthropic SDK (default `claude-opus-5-5`). Add `ANTHROPIC_API_KEY` to `.env`, activate **LiveLLM Mailer** and add it to a benchmark. **Real calls cost money.** |
+| `llm` | A real Claude model via the Anthropic SDK (default `claude-opus-5-5`). One per task: **LiveLLM Mailer**, **LiveLLM Summarizer**, **LiveLLM Support**. Add `ANTHROPIC_API_KEY` to `.env` and rerun `setup_db.py` (or activate one and add it to a benchmark). **Real calls cost money.** |
+| `llm` (Groq) | A real open model hosted on Groq (`openai/gpt-oss-120b`, $0.33 / $0.71 per million tokens; Groq has a free tier) via its chat completions API: **Groq Mailer** (cold email). Add `GROQ_API_KEY` to `.env` and rerun `setup_db.py`. |
 
-Every agent receives the identical prompt from `adapters.build_prompt`. Scores come from transparent rules in
-`engine/scorer.py` and can be overridden by a human. Agent and company names in the seed data are fictional.
+Every agent in a benchmark receives the identical prompt from its task kit. Scores come from transparent rules
+(`engine/scorer.py`, `engine/task_kits.py`) and can be overridden by a human. Agent and company names in the seed data are fictional.
 
-## 5. Course requirements map
+## 6. Course requirements map
 
 | Requirement | Where |
 |---|---|
@@ -86,13 +104,13 @@ Every agent receives the identical prompt from `adapters.build_prompt`. Scores c
 | Transaction recording a run consistently | `engine/runner.py`, `database/07_transaction_demo.sql` |
 | Reports: quality, cost, latency, success by agent | Dashboard + SQL Reports page |
 
-## 6. Team responsibilities
+## 7. Team responsibilities
 
 - **Saad (Database)**: `database/*`, ERD, normalization, reports
 - **Mubashir (Evaluation logic)**: `backend/app/engine/*` (adapters, scorer, recommender, runner), tests
 - **Joun (Backend & UI)**: `backend/app/routers/*`, `frontend/*`, integration and validation
 
-## 7. Limitations
+## 8. Limitations
 
 ModelPilot can only test agents the team can reach (simulated, recorded, an HTTP endpoint, or an API key).
 Rule-based scores are a proxy for quality, so use human review for important decisions. A recommendation holds

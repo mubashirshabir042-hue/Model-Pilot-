@@ -1,9 +1,19 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
+import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { api } from './api.js'
 
-// Consistent colour per agent version across every chart.
-const PALETTE = ['#4f46e5', '#0891b2', '#d97706', '#db2777', '#059669', '#7c3aed', '#dc2626']
+// Consistent colour per agent version across every chart (readable on dark and light).
+const PALETTE = ['#8b5cf6', '#3b82f6', '#14b8a6', '#f59e0b', '#ec4899', '#22c55e', '#f43f5e', '#06b6d4',
+  '#a3e635', '#e879f9', '#fb923c', '#60a5fa', '#c084fc']
 export const colorFor = (versionId) => PALETTE[(Number(versionId) - 1) % PALETTE.length]
+
+// Result outcome colours (success / failed / timeout / error)
+export const OUTCOMES = [
+  ['success', 'Success', '#8b5cf6'],
+  ['failed', 'Failed', '#3b82f6'],
+  ['timeout', 'Timeout', '#f59e0b'],
+  ['error', 'Error', '#14b8a6'],
+]
 
 export function useLoad(path, deps = []) {
   const [data, setData] = useState(null)
@@ -109,4 +119,101 @@ export function useAction() {
   }
   const Message = () => (msg ? <div className={msg.ok ? 'notice' : 'alert'}>{msg.text}</div> : null)
   return { busy, run, Message }
+}
+
+/* ---------- Dashboard widgets ---------- */
+
+/** Tiny area chart for KPI tiles. */
+export function Sparkline({ data, color = '#8b5cf6', height = 38 }) {
+  const id = useId().replace(/:/g, '')
+  if (!data || data.length < 2) return <div style={{ height }} />
+  return (
+    <ResponsiveContainer width="100%" height={height}>
+      <AreaChart data={data.map((v, i) => ({ i, v }))} margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
+        <defs>
+          <linearGradient id={`sg${id}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={color} stopOpacity={0.45} />
+            <stop offset="100%" stopColor={color} stopOpacity={0} />
+          </linearGradient>
+        </defs>
+        <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#sg${id})`} isAnimationActive={false} />
+      </AreaChart>
+    </ResponsiveContainer>
+  )
+}
+
+/** Change vs previous value. betterWhen = 'up' | 'down'. */
+export function Delta({ value, unit = '', betterWhen = 'up', digits = 1 }) {
+  if (value == null || !Number.isFinite(value)) return <span className="delta flat">— no previous run</span>
+  const good = betterWhen === 'up' ? value > 0 : value < 0
+  const cls = Math.abs(value) < 1e-9 ? 'flat' : good ? 'up' : 'down'
+  const arrow = value > 0 ? '↑' : value < 0 ? '↓' : '→'
+  return <span className={`delta ${cls}`}>{arrow} {Math.abs(value).toFixed(digits)}{unit} <em>vs previous run</em></span>
+}
+
+export function KpiCard({ icon, label, value, delta, spark, color }) {
+  return (
+    <div className="kpi">
+      <div className="kpi-top">
+        <span className="kpi-label">{label}</span>
+        <span className="kpi-icon" style={{ color }}>{icon}</span>
+      </div>
+      <div className="kpi-value">{value}</div>
+      {delta}
+      <Sparkline data={spark} color={color} />
+    </div>
+  )
+}
+
+/** Donut with a total in the middle and a legend beside it. */
+export function Donut({ items, total, label = 'Total', size = 190 }) {
+  const data = items.filter((i) => i.value > 0)
+  return (
+    <div className="donut">
+      <div className="donut-chart" style={{ width: size, height: size }}>
+        <ResponsiveContainer width="100%" height="100%">
+          <PieChart>
+            <Pie data={data.length ? data : [{ name: 'none', value: 1, color: 'var(--line)' }]} dataKey="value"
+              innerRadius="72%" outerRadius="100%" paddingAngle={data.length > 1 ? 2 : 0} stroke="none"
+              startAngle={90} endAngle={-270} isAnimationActive={false}>
+              {(data.length ? data : [{ color: 'rgba(127,127,127,.2)' }]).map((d, i) => <Cell key={i} fill={d.color} />)}
+            </Pie>
+          </PieChart>
+        </ResponsiveContainer>
+        <div className="donut-center"><b>{total}</b><span>{label}</span></div>
+      </div>
+      <ul className="legend">
+        {items.map((i) => (
+          <li key={i.name}><i style={{ background: i.color }} />{i.name}
+            <b>{i.value}</b><span className="muted">{total ? Math.round((i.value / total) * 100) : 0}%</span></li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** Semi-circular gauge for a 0..1 value. */
+export function Gauge({ value, label, size = 150 }) {
+  const v = Math.max(0, Math.min(1, Number(value) || 0))
+  const r = 52, c = Math.PI * r
+  return (
+    <div className="gauge" style={{ width: size }}>
+      <svg viewBox="0 0 128 74" width={size}>
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0" x2="1">
+            <stop offset="0%" stopColor="#6366f1" /><stop offset="100%" stopColor="#c084fc" />
+          </linearGradient>
+        </defs>
+        <path d="M12 66a52 52 0 0 1 104 0" fill="none" stroke="var(--track)" strokeWidth="10" strokeLinecap="round" />
+        <path d="M12 66a52 52 0 0 1 104 0" fill="none" stroke="url(#gaugeGrad)" strokeWidth="10" strokeLinecap="round"
+          strokeDasharray={`${c * v} ${c}`} />
+      </svg>
+      <div className="gauge-value"><b>{v.toFixed(3)}</b><span>{label}</span></div>
+    </div>
+  )
+}
+
+export function Progress({ value, max = 1, color }) {
+  const pct = Math.max(0, Math.min(100, (Number(value) / max) * 100))
+  return <div className="progress"><span style={{ width: `${pct}%`, background: color }} /></div>
 }

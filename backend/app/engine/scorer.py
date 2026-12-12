@@ -1,4 +1,7 @@
-"""Automatic, rule-based quality scoring for cold emails (0-10 per criterion).
+"""Automatic, rule-based quality scoring (0-10 per criterion).
+
+This file holds the shared scoring loop and the cold-email rules. Rules for the
+other task categories live in task_kits.py.
 
 Rules are deliberately simple and transparent so a reviewer can verify every
 score by reading the email. Scores can later be overridden by a human
@@ -107,7 +110,8 @@ RULES = {
 }
 
 
-def score_email(email: str, payload: dict[str, Any], criteria: list[dict[str, Any]]) -> dict[int, float]:
+def score_output(text: str, payload: dict[str, Any], criteria: list[dict[str, Any]],
+                 rules: dict[str, Any]) -> dict[int, float]:
     """Return {criterion_id: score} rescaled to each criterion's own min/max.
 
     Criteria without a rule (e.g. human-only criteria) are left unscored.
@@ -116,10 +120,14 @@ def score_email(email: str, payload: dict[str, Any], criteria: list[dict[str, An
     for c in criteria:
         if c.get("scoring_method") == "human":
             continue
-        rule = RULES.get(c["name"].strip().lower())
+        rule = rules.get(c["name"].strip().lower())
         if rule is None:
             continue
-        raw = rule(email, payload)  # 0..10
+        raw = rule(text, payload)  # 0..10
         lo, hi = float(c["min_score"]), float(c["max_score"])
         out[c["criterion_id"]] = round(lo + (hi - lo) * raw / 10, 2)
     return out
+
+
+def score_email(email: str, payload: dict[str, Any], criteria: list[dict[str, Any]]) -> dict[int, float]:
+    return score_output(email, payload, criteria, RULES)

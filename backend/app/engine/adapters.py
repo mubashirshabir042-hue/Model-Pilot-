@@ -2,11 +2,16 @@
 
     adapter.generate(test_case_input, case_meta) -> AgentOutput
 
+Every adapter gets the benchmark's TaskKit (task_kits.py), which supplies the prompt,
+so agents of any task category are tested the same way.
+
 * SimulatedAdapter  - deterministic demo agent driven by a "profile" stored in
                       agent_versions.config (no network, no cost, repeatable).
 * RecordedAdapter   - replays outputs saved in config["recorded_outputs"].
 * HttpAdapter       - POSTs the input to an agent the team hosts.
 * LLMAdapter        - calls a real Claude model through the Anthropic SDK.
+* GroqAdapter       - calls a real open model hosted on Groq (chat completions API)
+                      (adapter_type 'llm' with config {"provider": "groq"}).
 """
 from __future__ import annotations
 
@@ -19,6 +24,7 @@ from typing import Any
 import httpx
 
 from ..config import settings
+from .task_kits import COLD_EMAIL, TaskKit, email_prompt
 
 
 @dataclass
@@ -31,18 +37,8 @@ class AgentOutput:
     error: str | None = None
 
 
-def build_prompt(payload: dict[str, Any]) -> str:
-    """The identical instruction every agent receives (fairness requirement)."""
-    return (
-        "Write a B2B cold email (plain text, 60-150 words, no subject line).\n"
-        f"Prospect: {payload.get('prospect_name')} ({payload.get('title')}) at "
-        f"{payload.get('company')}, a {payload.get('company_size')}-person "
-        f"{payload.get('industry')} company.\n"
-        f"Their pain point: {payload.get('pain_point')}.\n"
-        f"Our product: {payload.get('product')}.\n"
-        f"Sender: {payload.get('sender_name')}. Goal: {payload.get('goal')}.\n"
-        "End with one clear call to action."
-    )
+# Backward-compatible name: the cold-email prompt. Other tasks use kit.build_prompt.
+build_prompt = email_prompt
 
 
 def estimate_tokens(text: str) -> int:
@@ -50,10 +46,14 @@ def estimate_tokens(text: str) -> int:
 
 
 class BaseAdapter:
-    def __init__(self, version: dict[str, Any], timeout_seconds: int):
+    def __init__(self, version: dict[str, Any], timeout_seconds: int, kit: TaskKit = COLD_EMAIL):
         self.version = version
         self.config = version.get("config") or {}
         self.timeout_seconds = timeout_seconds
+        self.kit = kit
+
+    def prompt(self, payload: dict[str, Any]) -> str:
+        return self.kit.build_prompt(payload)
 
     def generate(self, payload: dict[str, Any], meta: dict[str, Any]) -> AgentOutput:
         raise NotImplementedError
@@ -62,15 +62,10 @@ class BaseAdapter:
 # ---------------------------------------------------------------------------
 # Simulated agent
 # ---------------------------------------------------------------------------
-SPAM_PHRASES = ["ACT NOW", "guaranteed results", "limited time offer", "100% free"]
-
-
 class SimulatedAdapter(BaseAdapter):
-    """Builds a realistic email whose quality follows the agent's profile.
-
-    Each trait in the profile (0..1) is the probability that the agent does
-    the "right thing" for that criterion, so better profiles produce better
-    emails on average, yet individual outputs still vary between runs.
+    """Deterministic demo agent. The task kit writes the output; the profile in
+    agent_versions.config sets how often the agent does the "right thing" for
+    each criterion (traits 0..1), plus its latency range and failure rate.
     """
 
     def _rng(self, meta: dict[str, Any]) -> random.Random:
@@ -80,7 +75,7 @@ class SimulatedAdapter(BaseAdapter):
     def generate(self, payload, meta):
         p = self.config.get("profile", {})
         rng = self._rng(meta)
-        prompt = build_prompt(payload)
+        prompt = self.prompt(payload)
         in_tokens = estimate_tokens(prompt) + 40
 
         lo, hi = p.get("latency_ms", [1000, 2000])
@@ -100,59 +95,8 @@ class SimulatedAdapter(BaseAdapter):
             return AgentOutput("failed", "", latency, in_tokens, 2,
                                "Empty or unusable output")
 
-        text = self._compose(payload, p, rng)
+        text = self.kit.simulate(payload, p, rng)
         return AgentOutput("success", text, latency, in_tokens, estimate_tokens(text))
-
-    def _compose(self, d, p, rng) -> str:
-        style = p.get("style", "template")
-        hit = lambda trait: rng.random() < p.get(trait, 0.5)  # noqa: E731
-
-        first = d["prospect_name"].split()[0]
-        greeting = f"Hi {first}," if hit("personalization") else "Hello there,"
-
-        parts: list[str] = []
-        if hit("personalization"):
-            parts.append(f"I noticed {d['company']} is growing fast in {d['industry'].lower()}, "
-                         f"and teams your size often tell us that {d['pain_point']}.")
-        else:
-            parts.append("Many companies like yours struggle with efficiency and growth.")
-
-        if hit("structure"):
-            parts.append(f"{d['product']} fixes exactly that by automating the slow, manual steps.")
-            parts.append("Most customers see results within the first month.")
-        else:
-            parts.append(f"We have built {d['product']}, which is a platform that, among many other "
-                         "capabilities and features that our customers across numerous industries and "
-                         "segments really appreciate, helps with a broad range of operational challenges "
-                         "that organizations encounter on a daily basis in a modern environment.")
-
-        if not hit("brevity"):
-            parts.append("Our company was founded by industry veterans with decades of experience, "
-                         "and we have partnered with leading organizations worldwide. We believe in "
-                         "innovation, customer success, and long-term relationships, and our roadmap "
-                         "includes many exciting capabilities that we would love to walk you through "
-                         "in detail when the time is right for your team and your stakeholders.")
-
-        if style == "research" and hit("personalization"):
-            parts.append(f"As {d['title']}, you are probably the one feeling this most at {d['company']}.")
-
-        if not hit("tone"):
-            parts.append(f"This is a {rng.choice(SPAM_PHRASES)}!!! Don't miss out!")
-
-        goal = d.get("goal", "book a 15-minute demo")
-        if hit("cta"):
-            cta = {
-                "book a 15-minute demo": "Would you be open to a 15-minute demo this Tuesday or Wednesday?",
-                "share a case study": "Can I send you a short case study from a similar team this week?",
-                "start a free pilot": "Would you like to start a two-week pilot next Monday?",
-                "book a site visit": "Could we schedule a 30-minute site visit next week?",
-            }.get(goal, "Would you be open to a 15-minute call this week?")
-        else:
-            cta = "Let me know if interested."
-        parts.append(cta)
-
-        sign = f"Best,\n{d.get('sender_name', 'The team')}"
-        return f"{greeting}\n\n" + " ".join(parts) + f"\n\n{sign}"
 
 
 # ---------------------------------------------------------------------------
@@ -165,7 +109,7 @@ class RecordedAdapter(BaseAdapter):
             return AgentOutput("failed", None, 0, 0, 0, "No recorded output for this test case")
         text = rec.get("text", "")
         return AgentOutput(rec.get("status", "success"), text, int(rec.get("latency_ms", 0)),
-                           estimate_tokens(build_prompt(payload)), estimate_tokens(text),
+                           estimate_tokens(self.prompt(payload)), estimate_tokens(text),
                            rec.get("error"))
 
 
@@ -174,7 +118,7 @@ class RecordedAdapter(BaseAdapter):
 # ---------------------------------------------------------------------------
 class HttpAdapter(BaseAdapter):
     def generate(self, payload, meta):
-        prompt = build_prompt(payload)
+        prompt = self.prompt(payload)
         start = time.perf_counter()
         try:
             r = httpx.post(self.version["endpoint_url"], json={"prompt": prompt, "input": payload},
@@ -200,7 +144,7 @@ class LLMAdapter(BaseAdapter):
     def generate(self, payload, meta):
         import anthropic  # imported lazily so the demo runs without the package configured
 
-        prompt = build_prompt(payload)
+        prompt = self.prompt(payload)
         client = anthropic.Anthropic(timeout=self.timeout_seconds, max_retries=1)
         start = time.perf_counter()
         try:
@@ -210,7 +154,7 @@ class LLMAdapter(BaseAdapter):
                 output_config={"effort": self.config.get("effort", "low")},
                 betas=["server-side-fallback-2026-07-01"],
                 fallbacks="default",
-                system="You are a B2B sales development representative. Reply with the email body only.",
+                system=self.kit.system,
                 messages=[{"role": "user", "content": prompt}],
             )
         except anthropic.APITimeoutError:
@@ -237,6 +181,77 @@ class LLMAdapter(BaseAdapter):
                            None if text else "Empty output")
 
 
+# ---------------------------------------------------------------------------
+# Live model hosted on Groq (OpenAI-compatible chat completions, optional)
+#   POST https://api.groq.com/openai/v1/chat/completions   Authorization: Bearer $GROQ_API_KEY
+# ---------------------------------------------------------------------------
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+def _retry_after(r: "httpx.Response") -> float:
+    """Seconds to wait, from the Retry-After header or the 'try again in 3.2s' message."""
+    import re
+    try:
+        return float(r.headers.get("retry-after"))
+    except (TypeError, ValueError):
+        m = re.search(r"try again in ([0-9.]+)s", r.text)
+        return float(m.group(1)) if m else 5.0
+
+
+class GroqAdapter(BaseAdapter):
+    def generate(self, payload, meta):
+        prompt = self.prompt(payload)
+        est_in = estimate_tokens(prompt)
+        if not settings.groq_api_key:
+            return AgentOutput("error", None, 0, est_in, 0, "GROQ_API_KEY is not set in .env")
+
+        body = {
+            "model": self.version["model_name"],
+            "messages": [{"role": "system", "content": self.kit.system},
+                         {"role": "user", "content": prompt}],
+            "max_completion_tokens": int(self.config.get("max_completion_tokens", 2000)),
+        }
+        # The free tier allows ~8,000 tokens per minute: on HTTP 429 wait as Groq asks and retry.
+        retries = int(self.config.get("rate_limit_retries", 3))
+        for attempt in range(retries + 1):
+            start = time.perf_counter()  # latency covers only the final attempt
+            try:
+                r = httpx.post(GROQ_URL, json=body, timeout=self.timeout_seconds,
+                               headers={"Authorization": f"Bearer {settings.groq_api_key}"})
+            except httpx.TimeoutException:
+                return AgentOutput("timeout", None, self.timeout_seconds * 1000, est_in, 0,
+                                   f"No response within {self.timeout_seconds}s")
+            except httpx.HTTPError:
+                return AgentOutput("error", None, int((time.perf_counter() - start) * 1000), est_in, 0,
+                                   "Could not reach the Groq API")
+            if r.status_code != 429 or attempt == retries:
+                break
+            time.sleep(min(30.0, _retry_after(r)) + 0.5)
+        latency = int((time.perf_counter() - start) * 1000)
+
+        if r.status_code != 200:
+            try:
+                detail = (r.json().get("error") or {}).get("message", "")
+            except (ValueError, AttributeError):
+                detail = ""
+            import re
+            detail = re.sub(r"\s*in organization `[^`]*`", "", detail)  # keep account ids out of the DB
+            label = {401: "invalid API key", 403: "access denied", 429: "rate limited"}.get(r.status_code, "")
+            return AgentOutput("error", None, latency, est_in, 0,
+                               f"Groq API error {r.status_code} {label} {detail}".strip()[:300])
+
+        data = r.json()
+        usage = data.get("usage") or {}
+        choice = (data.get("choices") or [{}])[0]
+        text = ((choice.get("message") or {}).get("content") or "").strip()
+        status = "success" if text else "failed"
+        error = None if text else (
+            "Output cut off (max_completion_tokens reached)" if choice.get("finish_reason") == "length"
+            else "Empty output")
+        return AgentOutput(status, text, latency, int(usage.get("prompt_tokens", est_in)),
+                           int(usage.get("completion_tokens", estimate_tokens(text))), error)
+
+
 ADAPTERS = {
     "simulated": SimulatedAdapter,
     "recorded": RecordedAdapter,
@@ -245,9 +260,23 @@ ADAPTERS = {
 }
 
 
-def get_adapter(version: dict[str, Any], timeout_seconds: int) -> BaseAdapter:
-    return ADAPTERS[version["adapter_type"]](version, timeout_seconds)
+def llm_provider(version: dict[str, Any]) -> str:
+    """'anthropic' for Claude models, 'groq' for everything else (or when config.provider says so)."""
+    provider = (version.get("config") or {}).get("provider")
+    if provider in ("anthropic", "groq"):
+        return provider
+    return "anthropic" if (version.get("model_name") or "").lower().startswith("claude") else "groq"
+
+
+def get_adapter(version: dict[str, Any], timeout_seconds: int, kit: TaskKit = COLD_EMAIL) -> BaseAdapter:
+    if version["adapter_type"] == "llm" and llm_provider(version) == "groq":
+        return GroqAdapter(version, timeout_seconds, kit)
+    return ADAPTERS[version["adapter_type"]](version, timeout_seconds, kit)
 
 
 def llm_available() -> bool:
     return bool(settings.anthropic_api_key)
+
+
+def groq_available() -> bool:
+    return bool(settings.groq_api_key)
