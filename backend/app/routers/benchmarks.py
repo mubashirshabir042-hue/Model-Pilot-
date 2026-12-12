@@ -4,6 +4,7 @@ from psycopg.types.json import Jsonb
 
 from ..db import execute_returning, fetch_all, fetch_one
 from ..deps import not_found, require_role
+from ..engine.task_kits import kit_for
 from ..schemas import BenchmarkIn, BenchmarkStatusIn, CriterionIn, ParticipantIn, TestCaseIn
 
 router = APIRouter(prefix="/api/benchmarks", tags=["benchmarks"])
@@ -18,6 +19,8 @@ def list_benchmarks():
 def get_benchmark(benchmark_id: int):
     b = not_found(fetch_one("SELECT * FROM v_benchmark_overview WHERE benchmark_id = %s", (benchmark_id,)),
                   "Benchmark")
+    kit = kit_for(b["task_name"])
+    b["kit"], b["auto_criteria"], b["input_template"] = kit.key, kit.auto_criteria, kit.input_template
     b["test_cases"] = fetch_all(
         "SELECT * FROM test_cases WHERE benchmark_id = %s ORDER BY case_number", (benchmark_id,))
     b["criteria"] = fetch_all(

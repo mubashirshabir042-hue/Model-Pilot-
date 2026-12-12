@@ -4,10 +4,12 @@ import { api, fmt } from '../api.js'
 import { useUser } from '../App.jsx'
 import { Badge, Card, DataTable, Loading, Swatch, useAction, useLoad } from '../components.jsx'
 
-const CASE_TEMPLATE = JSON.stringify({
-  prospect_name: '', title: '', company: '', industry: '', company_size: 50,
-  pain_point: '', product: '', sender_name: '', goal: 'book a 15-minute demo',
-}, null, 2)
+// Short label for a test case input, whatever the task's input shape is
+const caseLabel = (v) => {
+  const main = v.company ?? v.title ?? v.customer_name ?? v.input ?? Object.values(v).find((x) => typeof x === 'string')
+  const extra = v.pain_point ?? v.issue_summary ?? ''
+  return [main, extra].filter(Boolean).join(' — ').slice(0, 90) || 'view'
+}
 
 export default function BenchmarkDetail() {
   const { id } = useParams()
@@ -16,10 +18,11 @@ export default function BenchmarkDetail() {
   const { data: b, error, reload } = useLoad(`/benchmarks/${id}`)
   const { busy, run, Message } = useAction()
   const [crit, setCrit] = useState({ name: '', weight: 0.1, scoring_method: 'auto', description: '' })
-  const [tc, setTc] = useState({ title: '', difficulty: 'medium', payload: CASE_TEMPLATE })
+  const [tc, setTc] = useState({ title: '', difficulty: 'medium', payload: null })
   const [notes, setNotes] = useState('')
   if (!b) return <Loading error={error} />
   const q = `?user_id=${userId}`
+  const payloadText = tc.payload ?? JSON.stringify(b.input_template, null, 2)
 
   const act = (fn, ok) => run(fn, ok).then((r) => { reload(); return r })
   const startRun = async () => {
@@ -30,7 +33,7 @@ export default function BenchmarkDetail() {
   const addCase = (e) => {
     e.preventDefault()
     let payload
-    try { payload = JSON.parse(tc.payload) } catch { return run(() => Promise.reject(new Error('Input payload is not valid JSON'))) }
+    try { payload = JSON.parse(payloadText) } catch { return run(() => Promise.reject(new Error('Input payload is not valid JSON'))) }
     act(() => api.post(`/benchmarks/${id}/test-cases${q}`, { title: tc.title, difficulty: tc.difficulty, input_payload: payload }), 'Test case added.')
   }
   const addCrit = (e) => {
@@ -60,7 +63,8 @@ export default function BenchmarkDetail() {
       <Message />
 
       <div className="stats">
-        <div className="stat"><span className="stat-label">Task</span><span className="stat-value sm">{b.task_name}</span></div>
+        <div className="stat"><span className="stat-label">Task</span><span className="stat-value sm">{b.task_name}</span>
+          {b.kit === 'generic' && <span className="muted small">generic scoring rules</span>}</div>
         <div className="stat"><span className="stat-label">Test cases</span><span className="stat-value">{b.test_case_count}</span></div>
         <div className="stat"><span className="stat-label">Criteria weight</span>
           <span className={`stat-value ${Math.abs(Number(b.criteria_weight_total) - 1) > 0.01 ? 'text-bad' : ''}`}>{b.criteria_weight_total ?? 0} / 1</span></div>
@@ -119,6 +123,8 @@ export default function BenchmarkDetail() {
               <button className="btn small" disabled={busy}>Add</button>
             </form>
           )}
+          <p className="muted small">Auto-scored criterion names for this task: {b.auto_criteria.join(', ')}.
+            Other names are scored by a human reviewer.</p>
         </Card>
       </div>
 
@@ -129,7 +135,7 @@ export default function BenchmarkDetail() {
           rows={b.test_cases}
           render={{
             difficulty: (v) => <Badge>{v}</Badge>,
-            input_payload: (v) => <details><summary>{v.company ?? 'view'} — {v.pain_point ?? ''}</summary><pre>{JSON.stringify(v, null, 2)}</pre></details>,
+            input_payload: (v) => <details><summary>{caseLabel(v)}</summary><pre>{JSON.stringify(v, null, 2)}</pre></details>,
             x: (_, r) => <button className="btn small ghost" disabled={busy}
               onClick={() => act(() => api.del(`/benchmarks/${id}/test-cases/${r.test_case_id}${q}`))}>Delete</button>,
           }}
@@ -143,7 +149,7 @@ export default function BenchmarkDetail() {
               </select>
             </label>
             <label className="wide">Input payload (JSON)
-              <textarea rows={8} value={tc.payload} onChange={(e) => setTc({ ...tc, payload: e.target.value })} />
+              <textarea rows={8} value={payloadText} onChange={(e) => setTc({ ...tc, payload: e.target.value })} />
             </label>
             <div className="wide"><button className="btn" disabled={busy}>Add test case</button></div>
           </form>

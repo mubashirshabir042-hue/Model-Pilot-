@@ -8,7 +8,8 @@ export default function Benchmarks() {
   const { userId, canWrite } = useUser() || {}
   const { data, error, reload } = useLoad('/benchmarks')
   const { data: projects } = useLoad('/projects')
-  const { data: tasks } = useLoad('/tasks')
+  const { data: tasks, reload: reloadTasks } = useLoad('/tasks')
+  const [task, setTask] = useState({ name: '', description: '', output_type: 'text' })
   const [form, setForm] = useState({ name: '', goal: '', project_id: 1, task_id: 1, repetitions: 1, timeout_seconds: 30 })
   const { busy, run, Message } = useAction()
   if (!data) return <Loading error={error} />
@@ -21,6 +22,12 @@ export default function Benchmarks() {
       repetitions: Number(form.repetitions), timeout_seconds: Number(form.timeout_seconds),
     }), 'Benchmark created as draft. Add test cases, criteria and participants, then activate it.')
     if (r) reload()
+  }
+  const addTask = async (e) => {
+    e.preventDefault()
+    const r = await run(() => api.post(`/tasks?user_id=${userId}`, { ...task, description: task.description || null }),
+      'Task category added. Register agents for it, then create a benchmark.')
+    if (r) { setTask({ name: '', description: '', output_type: 'text' }); reloadTasks() }
   }
 
   return (
@@ -68,6 +75,32 @@ export default function Benchmarks() {
           </form>
         </Card>
       )}
+      <Card title={`Task categories (${tasks?.length ?? 0})`}>
+        <DataTable
+          columns={[{ key: 'name', label: 'Task' }, { key: 'description', label: 'Description' },
+            { key: 'agent_count', label: 'Agents' }, { key: 'kit', label: 'Scoring' },
+            { key: 'auto_criteria', label: 'Auto-scored criteria' }]}
+          rows={tasks ?? []}
+          render={{
+            kit: (v) => <Badge>{v === 'generic' ? 'generic' : 'dedicated'}</Badge>,
+            auto_criteria: (v) => v.join(', '),
+          }}
+        />
+        {canWrite && (
+          <form className="form" onSubmit={addTask}>
+            <label>New task name<input required minLength={2} value={task.name}
+              onChange={(e) => setTask({ ...task, name: e.target.value })} placeholder="e.g. Product Description" /></label>
+            <label>Output type
+              <select value={task.output_type} onChange={(e) => setTask({ ...task, output_type: e.target.value })}>
+                <option>text</option><option>json</option><option>code</option><option>label</option>
+              </select>
+            </label>
+            <label className="wide">Description (becomes part of the prompt)<input value={task.description}
+              onChange={(e) => setTask({ ...task, description: e.target.value })} /></label>
+            <div className="wide"><button className="btn" disabled={busy}>Add task category</button></div>
+          </form>
+        )}
+      </Card>
     </>
   )
 }

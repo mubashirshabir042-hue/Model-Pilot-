@@ -5,7 +5,8 @@ from psycopg.types.json import Jsonb
 from ..db import connection, execute_returning, fetch_all, fetch_one
 from ..deps import not_found, require_role
 from ..engine.adapters import llm_available
-from ..schemas import AgentWithVersionIn, ProjectIn, VersionIn, VersionPatch
+from ..engine.task_kits import kit_for
+from ..schemas import AgentWithVersionIn, ProjectIn, TaskIn, VersionIn, VersionPatch
 
 router = APIRouter(prefix="/api", tags=["catalog"])
 
@@ -15,12 +16,27 @@ def list_users():
     return fetch_all("SELECT user_id, full_name, email, role, created_at FROM users ORDER BY user_id")
 
 
+def with_kit(task: dict) -> dict:
+    """Add what the engine knows about this task: dedicated or generic kit, auto-scored criteria."""
+    kit = kit_for(task["name"], task.get("description"))
+    return {**task, "kit": kit.key, "auto_criteria": kit.auto_criteria, "input_template": kit.input_template}
+
+
 @router.get("/tasks")
 def list_tasks():
-    return fetch_all(
+    return [with_kit(t) for t in fetch_all(
         """SELECT t.*, COUNT(a.agent_id) AS agent_count
              FROM tasks t LEFT JOIN agents a ON a.task_id = t.task_id
-            GROUP BY t.task_id ORDER BY t.task_id""")
+            GROUP BY t.task_id ORDER BY t.task_id""")]
+
+
+@router.post("/tasks", status_code=201)
+def create_task(body: TaskIn, user_id: int):
+    """A new task category. Without a dedicated kit it is benchmarked with the generic kit."""
+    require_role(user_id)
+    return with_kit(execute_returning(
+        "INSERT INTO tasks (name, description, output_type) VALUES (%s,%s,%s) RETURNING *",
+        (body.name, body.description, body.output_type)))
 
 
 @router.get("/projects")

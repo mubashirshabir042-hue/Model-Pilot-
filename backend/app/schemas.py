@@ -10,6 +10,12 @@ class ProjectIn(BaseModel):
     description: str | None = None
 
 
+class TaskIn(BaseModel):
+    name: str = Field(min_length=2, max_length=100)
+    description: str | None = None
+    output_type: Literal["text", "json", "code", "label"] = "text"
+
+
 class AgentIn(BaseModel):
     task_id: int
     created_by: int

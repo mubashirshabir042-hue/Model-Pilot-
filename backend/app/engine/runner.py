@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 from ..db import connection
 from .adapters import get_adapter
 from .recommender import explain, normalize_weights, rank_agents
-from .scorer import score_email
+from .task_kits import kit_for
 
 
 class RunError(Exception):
@@ -28,8 +28,11 @@ def run_benchmark(benchmark_id: int, user_id: int, notes: str | None = None) -> 
             run_id = conn.execute("SELECT fn_start_run(%s, %s, %s) AS run_id",
                                   (benchmark_id, user_id, notes)).fetchone()["run_id"]
 
-            bench = conn.execute("SELECT repetitions, timeout_seconds FROM benchmarks WHERE benchmark_id = %s",
-                                 (benchmark_id,)).fetchone()
+            bench = conn.execute(
+                """SELECT b.repetitions, b.timeout_seconds, t.name AS task_name, t.description AS task_description
+                     FROM benchmarks b JOIN tasks t ON t.task_id = b.task_id
+                    WHERE b.benchmark_id = %s""", (benchmark_id,)).fetchone()
+            kit = kit_for(bench["task_name"], bench["task_description"])
             versions = conn.execute(
                 """SELECT av.version_id, av.adapter_type, av.endpoint_url, av.model_name, av.config
                      FROM benchmark_participants bp
@@ -44,13 +47,13 @@ def run_benchmark(benchmark_id: int, user_id: int, notes: str | None = None) -> 
                      FROM evaluation_criteria WHERE benchmark_id = %s""", (benchmark_id,)).fetchall()
 
             for v in versions:
-                adapter = get_adapter(v, bench["timeout_seconds"])
+                adapter = get_adapter(v, bench["timeout_seconds"], kit)
                 for case in cases:
                     for attempt in range(1, bench["repetitions"] + 1):
                         meta = {"test_case_id": case["test_case_id"], "case_number": case["case_number"],
                                 "difficulty": case["difficulty"], "attempt": attempt, "run_seed": run_id}
                         out = adapter.generate(case["input_payload"], meta)
-                        scores = (score_email(out.text, case["input_payload"], criteria)
+                        scores = (kit.score(out.text, case["input_payload"], criteria)
                                   if out.status == "success" and out.text else None)
                         conn.execute(
                             "CALL sp_record_result(%s,%s,%s,%s::smallint,%s,%s,%s,%s,%s,%s,%s,NULL)",
