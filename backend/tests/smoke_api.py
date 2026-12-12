@@ -60,7 +60,10 @@ check("viewer cannot run (403)", c.post("/runs", json={"benchmark_id": 1, "user_
 check("draft benchmark run rejected (400)", c.post("/runs", json={"benchmark_id": 2, "user_id": 1}), 400)
 check("score out of range (400)", c.put(f"/results/{res['result_id']}/scores",
       json={"criterion_id": crit, "score": 42, "scorer_user_id": 3}), 400)
-check("cross-task participant (400)", c.post("/benchmarks/1/participants?user_id=1", json={"version_id": 6}), 400)
+other_task = next(a["version_id"] for a in c.get("/agents").json()["agents"]
+                  if a["display_name"] == "BriefBot v0.9")  # a summarization agent
+check("cross-task participant (400)", c.post("/benchmarks/1/participants?user_id=1",
+      json={"version_id": other_task}), 400)
 check("duplicate agent name (409)", c.post("/agents", json={"task_id": 1, "created_by": 1, "name": "SwiftMail",
       "provider": "x", "version": {"version_label": "v1", "adapter_type": "simulated"}}), 409)
 check("http agent without URL (422)", c.post("/agents", json={"task_id": 1, "created_by": 1, "name": "NoUrl",

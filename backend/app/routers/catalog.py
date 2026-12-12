@@ -4,7 +4,7 @@ from psycopg.types.json import Jsonb
 
 from ..db import connection, execute_returning, fetch_all, fetch_one
 from ..deps import not_found, require_role
-from ..engine.adapters import llm_available
+from ..engine.adapters import groq_available, llm_available
 from ..engine.task_kits import kit_for
 from ..schemas import AgentWithVersionIn, ProjectIn, TaskIn, VersionIn, VersionPatch
 
@@ -68,7 +68,7 @@ def list_agents():
              JOIN agents a ON a.agent_id = c.agent_id
              LEFT JOIN v_agent_overall_performance p ON p.version_id = c.version_id
             ORDER BY c.agent_name, c.version_label""")
-    return {"llm_available": llm_available(), "agents": rows}
+    return {"llm_available": llm_available(), "groq_available": groq_available(), "agents": rows}
 
 
 @router.post("/agents", status_code=201)

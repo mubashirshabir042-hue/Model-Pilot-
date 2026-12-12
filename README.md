@@ -88,6 +88,7 @@ human reviewer. A version can only join a benchmark of its own task (trigger `pa
 | `recorded` | Replays manually entered outputs (`config.recorded_outputs`). |
 | `http` | An agent your team hosts: `POST {prompt, input}` → `{output}`. |
 | `llm` | A real Claude model via the Anthropic SDK (default `claude-opus-5-5`). One per task: **LiveLLM Mailer**, **LiveLLM Summarizer**, **LiveLLM Support**. Add `ANTHROPIC_API_KEY` to `.env` and rerun `setup_db.py` (or activate one and add it to a benchmark). **Real calls cost money.** |
+| `llm` (Groq) | A real open model hosted on Groq (`openai/gpt-oss-120b`, $0.33 / $0.71 per million tokens; Groq has a free tier) via its chat completions API: **Groq Mailer** (cold email). Add `GROQ_API_KEY` to `.env` and rerun `setup_db.py`. |
 
 Every agent in a benchmark receives the identical prompt from its task kit. Scores come from transparent rules
 (`engine/scorer.py`, `engine/task_kits.py`) and can be overridden by a human. Agent and company names in the seed data are fictional.

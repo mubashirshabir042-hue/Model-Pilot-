@@ -40,6 +40,7 @@ FROM (VALUES
   ('Cold Email Generation', 'ProseCraft',    'Lumen AI',       'Research-heavy writer focused on personalization.'),
   ('Cold Email Generation', 'PipelineForge', 'Forge Systems',  'Budget agent with aggressive sales tone.'),
   ('Cold Email Generation', 'LiveLLM Mailer','Anthropic API',  'Real LLM agent; needs ANTHROPIC_API_KEY.'),
+  ('Cold Email Generation', 'Groq Mailer',   'Groq API',       'Real open model (OpenAI gpt-oss-120b) hosted on Groq; needs GROQ_API_KEY.'),
   ('Text Summarization',    'BriefBot',      'Northwind Labs', 'Fast extractive summarizer; short but misses points.'),
   ('Text Summarization',    'Condensa',      'Lumen AI',       'Thorough abstractive summarizer; slower and pricier.'),
   ('Text Summarization',    'TLDR Turbo',    'Forge Systems',  'Very cheap summarizer that sometimes invents facts.'),
@@ -73,6 +74,10 @@ FROM (VALUES
  ('LiveLLM Mailer','v1.0', 'llm', 'claude-opus-5-5',
    '{"max_tokens":2000,"effort":"low"}',
    0.0040, 0.0200, FALSE, '2026-12-01'),
+ -- Groq pricing for openai/gpt-oss-120b: $0.33 / $0.71 per million input / output tokens
+ ('Groq Mailer',   'v1.0', 'llm', 'openai/gpt-oss-120b',
+   '{"provider":"groq","max_completion_tokens":2000}',
+   0.00033, 0.00071, FALSE, '2026-12-12'),
  -- Text summarization: traits coverage / faithfulness / brevity / clarity
  ('BriefBot',      'v0.9', 'simulated', NULL,
    '{"profile":{"coverage":0.55,"faithfulness":0.90,"brevity":0.95,"clarity":0.85,"latency_ms":[400,900],"failure_rate":0.02}}',

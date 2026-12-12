@@ -10,6 +10,8 @@ so agents of any task category are tested the same way.
 * RecordedAdapter   - replays outputs saved in config["recorded_outputs"].
 * HttpAdapter       - POSTs the input to an agent the team hosts.
 * LLMAdapter        - calls a real Claude model through the Anthropic SDK.
+* GroqAdapter       - calls a real open model hosted on Groq (chat completions API)
+                      (adapter_type 'llm' with config {"provider": "groq"}).
 """
 from __future__ import annotations
 
@@ -179,6 +181,77 @@ class LLMAdapter(BaseAdapter):
                            None if text else "Empty output")
 
 
+# ---------------------------------------------------------------------------
+# Live model hosted on Groq (OpenAI-compatible chat completions, optional)
+#   POST https://api.groq.com/openai/v1/chat/completions   Authorization: Bearer $GROQ_API_KEY
+# ---------------------------------------------------------------------------
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+
+def _retry_after(r: "httpx.Response") -> float:
+    """Seconds to wait, from the Retry-After header or the 'try again in 3.2s' message."""
+    import re
+    try:
+        return float(r.headers.get("retry-after"))
+    except (TypeError, ValueError):
+        m = re.search(r"try again in ([0-9.]+)s", r.text)
+        return float(m.group(1)) if m else 5.0
+
+
+class GroqAdapter(BaseAdapter):
+    def generate(self, payload, meta):
+        prompt = self.prompt(payload)
+        est_in = estimate_tokens(prompt)
+        if not settings.groq_api_key:
+            return AgentOutput("error", None, 0, est_in, 0, "GROQ_API_KEY is not set in .env")
+
+        body = {
+            "model": self.version["model_name"],
+            "messages": [{"role": "system", "content": self.kit.system},
+                         {"role": "user", "content": prompt}],
+            "max_completion_tokens": int(self.config.get("max_completion_tokens", 2000)),
+        }
+        # The free tier allows ~8,000 tokens per minute: on HTTP 429 wait as Groq asks and retry.
+        retries = int(self.config.get("rate_limit_retries", 3))
+        for attempt in range(retries + 1):
+            start = time.perf_counter()  # latency covers only the final attempt
+            try:
+                r = httpx.post(GROQ_URL, json=body, timeout=self.timeout_seconds,
+                               headers={"Authorization": f"Bearer {settings.groq_api_key}"})
+            except httpx.TimeoutException:
+                return AgentOutput("timeout", None, self.timeout_seconds * 1000, est_in, 0,
+                                   f"No response within {self.timeout_seconds}s")
+            except httpx.HTTPError:
+                return AgentOutput("error", None, int((time.perf_counter() - start) * 1000), est_in, 0,
+                                   "Could not reach the Groq API")
+            if r.status_code != 429 or attempt == retries:
+                break
+            time.sleep(min(30.0, _retry_after(r)) + 0.5)
+        latency = int((time.perf_counter() - start) * 1000)
+
+        if r.status_code != 200:
+            try:
+                detail = (r.json().get("error") or {}).get("message", "")
+            except (ValueError, AttributeError):
+                detail = ""
+            import re
+            detail = re.sub(r"\s*in organization `[^`]*`", "", detail)  # keep account ids out of the DB
+            label = {401: "invalid API key", 403: "access denied", 429: "rate limited"}.get(r.status_code, "")
+            return AgentOutput("error", None, latency, est_in, 0,
+                               f"Groq API error {r.status_code} {label} {detail}".strip()[:300])
+
+        data = r.json()
+        usage = data.get("usage") or {}
+        choice = (data.get("choices") or [{}])[0]
+        text = ((choice.get("message") or {}).get("content") or "").strip()
+        status = "success" if text else "failed"
+        error = None if text else (
+            "Output cut off (max_completion_tokens reached)" if choice.get("finish_reason") == "length"
+            else "Empty output")
+        return AgentOutput(status, text, latency, int(usage.get("prompt_tokens", est_in)),
+                           int(usage.get("completion_tokens", estimate_tokens(text))), error)
+
+
 ADAPTERS = {
     "simulated": SimulatedAdapter,
     "recorded": RecordedAdapter,
@@ -187,9 +260,23 @@ ADAPTERS = {
 }
 
 
+def llm_provider(version: dict[str, Any]) -> str:
+    """'anthropic' for Claude models, 'groq' for everything else (or when config.provider says so)."""
+    provider = (version.get("config") or {}).get("provider")
+    if provider in ("anthropic", "groq"):
+        return provider
+    return "anthropic" if (version.get("model_name") or "").lower().startswith("claude") else "groq"
+
+
 def get_adapter(version: dict[str, Any], timeout_seconds: int, kit: TaskKit = COLD_EMAIL) -> BaseAdapter:
+    if version["adapter_type"] == "llm" and llm_provider(version) == "groq":
+        return GroqAdapter(version, timeout_seconds, kit)
     return ADAPTERS[version["adapter_type"]](version, timeout_seconds, kit)
 
 
 def llm_available() -> bool:
     return bool(settings.anthropic_api_key)
+
+
+def groq_available() -> bool:
+    return bool(settings.groq_api_key)

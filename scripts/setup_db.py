@@ -30,7 +30,7 @@ def build_schema():
 
 def demo_runs():
     from app.db import pool
-    from app.engine.adapters import llm_available
+    from app.engine.adapters import groq_available, llm_available
     from app.engine.recommender import PRESETS
     from app.engine.runner import create_comparison, run_benchmark
 
@@ -39,17 +39,26 @@ def demo_runs():
         benches = conn.execute("""SELECT b.benchmark_id, b.name FROM modelpilot.benchmarks b
                                    WHERE b.status = 'active' ORDER BY b.benchmark_id""").fetchall()
         users = {r["email"]: r["user_id"] for r in conn.execute("SELECT email, user_id FROM modelpilot.users")}
-        if llm_available():
-            conn.execute("""UPDATE modelpilot.agent_versions SET is_active = TRUE
-                             WHERE model_name IS NOT NULL AND adapter_type = 'llm'""")
-            # each live LLM agent joins the active benchmarks of its own task
-            conn.execute("""INSERT INTO modelpilot.benchmark_participants (benchmark_id, version_id)
-                            SELECT b.benchmark_id, c.version_id
-                              FROM modelpilot.v_agent_catalog c
-                              JOIN modelpilot.benchmarks b ON b.task_id = c.task_id AND b.status = 'active'
-                             WHERE c.adapter_type = 'llm'
-                            ON CONFLICT DO NOTHING""")
-            print("  ANTHROPIC_API_KEY found: the LiveLLM agents join their benchmarks (real API calls)")
+        # Live agents whose API key is set: Claude models, and Groq for every other llm model
+        # (same rule as adapters.llm_provider)
+        providers = [p for p, ok in (("anthropic", llm_available()), ("groq", groq_available())) if ok]
+        for provider in providers:
+            groq = provider == "groq"
+            is_groq = ("COALESCE(av.config->>'provider', "
+                       "CASE WHEN av.model_name ILIKE 'claude%' THEN 'anthropic' ELSE 'groq' END) = 'groq'")
+            match = is_groq if groq else f"NOT ({is_groq})"
+            conn.execute(f"""UPDATE modelpilot.agent_versions av SET is_active = TRUE
+                              WHERE av.adapter_type = 'llm' AND {match}""")
+            # each live agent joins the active benchmarks of its own task
+            conn.execute(f"""INSERT INTO modelpilot.benchmark_participants (benchmark_id, version_id)
+                             SELECT b.benchmark_id, av.version_id
+                               FROM modelpilot.agent_versions av
+                               JOIN modelpilot.agents a ON a.agent_id = av.agent_id
+                               JOIN modelpilot.benchmarks b ON b.task_id = a.task_id AND b.status = 'active'
+                              WHERE av.adapter_type = 'llm' AND {match}
+                             ON CONFLICT DO NOTHING""")
+            print(f"  {'GROQ_API_KEY' if groq else 'ANTHROPIC_API_KEY'} found: "
+                  f"{'Groq Mailer joins' if groq else 'the LiveLLM agents join'} their benchmarks (real API calls)")
 
     # the first (cold-email) benchmark gets three runs to show history; the others one each
     first = benches[0]["benchmark_id"]

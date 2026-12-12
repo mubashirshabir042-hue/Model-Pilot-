@@ -99,7 +99,9 @@ FOR EACH ROW EXECUTE FUNCTION trg_score_valid();
 CREATE OR REPLACE FUNCTION trg_run_finish_stamp() RETURNS trigger AS $$
 BEGIN
     IF NEW.status IN ('completed', 'failed') AND NEW.finished_at IS NULL THEN
-        NEW.finished_at := now();
+        -- clock_timestamp(), not now(): a whole run is one transaction and now()
+        -- returns the transaction's start time, which would make every duration 0.
+        NEW.finished_at := clock_timestamp();
     END IF;
     RETURN NEW;
 END;
