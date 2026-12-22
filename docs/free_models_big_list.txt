@@ -1,0 +1,237 @@
+=====================================================================
+  BIG LIST: FREE ONLINE LLM MODELS TO COMPARE IN MODELPILOT
+  (nothing to install - all run on the company's servers)
+  Made 23 Dec 2026
+=====================================================================
+
+ BEFORE YOU START - PLEASE READ
+ -------------------------------------------------------------------
+ 1. Each service needs a FREE API key. Sign up on its site, then put
+    the key ONLY in the .env file (never in the form, chat or GitHub).
+    Example .env line:   GROQ_API_KEY=gsk_xxxxxxxx
+ 2. ModelPilot needs one new adapter option first: openai_compatible.
+    Claude will add it. Until then none of these can be run.
+ 3. In the Agents form, for EVERY model below:
+        Adapter       = openai_compatible
+        Endpoint URL  = the service's Base URL (shown in its section)
+        Model         = the model id (right-hand column)
+        API key name  = the service's key name (shown in its section)
+        $ / 1k input  = 0      $ / 1k output = 0
+ 4. MODEL IDS CHANGE OFTEN. The ids below were correct recently but
+    free models are added and removed all the time. Before you type
+    one, check it on the service's model page (link in each section).
+ 5. Free plans have limits (requests per minute or per day). One
+    ModelPilot run = 8 answers per model, which fits all of them.
+ 6. Some free plans may use your prompts to train or improve models.
+    Our benchmark data is made up, so that is fine for this project.
+
+=====================================================================
+ SERVICE 1 - GROQ  (groq.com - NOT "Grok")        *** BEST START ***
+=====================================================================
+ Sign up / key : https://console.groq.com/keys      (no credit card)
+ Base URL      : https://api.groq.com/openai/v1
+ API key name  : GROQ_API_KEY
+ Free limit    : about 30 requests/minute, 1,000/day per model
+ Model list    : https://console.groq.com/docs/models
+ Why use it    : very fast answers, simple sign-up
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 1   Llama 3.1         Meta        8B        llama-3.1-8b-instant
+ 2   Llama 3.3         Meta        70B       llama-3.3-70b-versatile
+ 3   Llama 4 Scout     Meta        17B x16   meta-llama/llama-4-scout-17b-16e-instruct
+ 4   GPT-OSS           OpenAI      120B      openai/gpt-oss-120b
+ 5   GPT-OSS           OpenAI      20B       openai/gpt-oss-20b
+ 6   Qwen 3            Alibaba     32B       qwen/qwen3-32b
+ 7   Kimi K2           Moonshot    1T MoE    moonshotai/kimi-k2-instruct
+
+=====================================================================
+ SERVICE 2 - GOOGLE AI STUDIO  (Gemini)
+=====================================================================
+ Sign up / key : https://aistudio.google.com  ->  "Get API key"
+ Base URL      : https://generativelanguage.googleapis.com/v1beta/openai/
+ API key name  : GEMINI_API_KEY
+ Free limit    : shown inside AI Studio (Flash models are free)
+ Model list    : the model picker in AI Studio
+ Why use it    : the only free way to test Google's Gemini
+
+ #   Name              Company     Type         Model id
+ --  ----------------  ----------  -----------  ------------------------------
+ 8   Gemini Flash      Google      fast, smart  copy the newest "Flash" id from AI Studio
+ 9   Gemini Flash-Lite Google      fastest      copy the newest "Flash-Lite" id
+ 10  Gemma             Google      open model   copy the newest "Gemma" id
+
+=====================================================================
+ SERVICE 3 - OPENROUTER  (one key, many companies)
+=====================================================================
+ Sign up / key : https://openrouter.ai/keys
+ Base URL      : https://openrouter.ai/api/v1
+ API key name  : OPENROUTER_API_KEY
+ Free limit    : about 50 free requests/day (more if you ever add $10 credit)
+ Model list    : https://openrouter.ai/collections/free-models
+ Rule          : use ONLY ids that end in  :free
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 11  GPT-OSS           OpenAI      120B      openai/gpt-oss-120b:free
+ 12  GPT-OSS           OpenAI      20B       openai/gpt-oss-20b:free
+ 13  DeepSeek R1       DeepSeek    671B MoE  deepseek/deepseek-r1:free
+ 14  DeepSeek V3       DeepSeek    671B MoE  deepseek/deepseek-chat-v3-0324:free
+ 15  Llama 3.3         Meta        70B       meta-llama/llama-3.3-70b-instruct:free
+ 16  Gemma 3           Google      27B       google/gemma-3-27b-it:free
+ 17  Mistral Small     Mistral AI  24B       mistralai/mistral-small-3.1-24b-instruct:free
+ 18  Qwen 3            Alibaba     235B MoE  qwen/qwen3-235b-a22b:free
+ 19  Free auto-router  OpenRouter  varies    openrouter/free   (picks any free model)
+
+=====================================================================
+ SERVICE 4 - CEREBRAS  (very fast)
+=====================================================================
+ Sign up / key : https://cloud.cerebras.ai           (no credit card)
+ Base URL      : https://api.cerebras.ai/v1
+ API key name  : CEREBRAS_API_KEY
+ Free limit    : daily token limit (see your Cerebras dashboard)
+ Model list    : https://inference-docs.cerebras.ai/models
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 20  Llama 3.1         Meta        8B        llama3.1-8b
+ 21  Llama 3.3         Meta        70B       llama-3.3-70b
+ 22  GPT-OSS           OpenAI      120B      gpt-oss-120b
+ 23  Qwen 3            Alibaba     32B       qwen-3-32b
+
+=====================================================================
+ SERVICE 5 - SAMBANOVA CLOUD
+=====================================================================
+ Sign up / key : https://cloud.sambanova.ai          (no credit card)
+ Base URL      : https://api.sambanova.ai/v1
+ API key name  : SAMBANOVA_API_KEY
+ Free limit    : about 20 requests/minute (some models 20/day)
+ Model list    : https://docs.sambanova.ai  (Supported models)
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 24  Llama 3.3         Meta        70B       Meta-Llama-3.3-70B-Instruct
+ 25  DeepSeek V3       DeepSeek    671B MoE  DeepSeek-V3-0324
+ 26  DeepSeek R1       DeepSeek    671B MoE  DeepSeek-R1
+ 27  GPT-OSS           OpenAI      120B      gpt-oss-120b
+ 28  Qwen 3            Alibaba     32B       Qwen3-32B
+
+=====================================================================
+ SERVICE 6 - NVIDIA NIM  (build.nvidia.com)
+=====================================================================
+ Sign up / key : https://build.nvidia.com  (free NVIDIA Developer account)
+ Base URL      : https://integrate.api.nvidia.com/v1
+ API key name  : NVIDIA_API_KEY
+ Free limit    : free for testing / prototyping (rate limited)
+ Model list    : https://build.nvidia.com/models
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 29  Llama 3.3         Meta        70B       meta/llama-3.3-70b-instruct
+ 30  Nemotron Super    NVIDIA      49B       nvidia/llama-3.3-nemotron-super-49b-v1
+ 31  DeepSeek R1       DeepSeek    671B MoE  deepseek-ai/deepseek-r1
+ 32  Gemma 3           Google      27B       google/gemma-3-27b-it
+ 33  Phi 4 mini        Microsoft   3.8B      microsoft/phi-4-mini-instruct
+ 34  Mistral Small     Mistral AI  24B       mistralai/mistral-small-24b-instruct
+ 35  GPT-OSS           OpenAI      120B      openai/gpt-oss-120b
+
+=====================================================================
+ SERVICE 7 - CLOUDFLARE WORKERS AI
+=====================================================================
+ Sign up / key : https://dash.cloudflare.com -> AI -> Workers AI -> "Use REST API"
+                 (free Cloudflare account; create an API token)
+ Base URL      : https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+                 (replace YOUR_ACCOUNT_ID with the id on your dashboard)
+ API key name  : CLOUDFLARE_API_TOKEN
+ Free limit    : 10,000 "neurons" per day (plenty for a few runs)
+ Model list    : https://developers.cloudflare.com/workers-ai/models/
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 36  Llama 3.1         Meta        8B        @cf/meta/llama-3.1-8b-instruct
+ 37  Llama 3.3         Meta        70B       @cf/meta/llama-3.3-70b-instruct-fp8-fast
+ 38  Mistral 7B        Mistral AI  7B        @cf/mistral/mistral-7b-instruct-v0.1
+ 39  Gemma 3           Google      12B       @cf/google/gemma-3-12b-it
+ 40  QwQ               Alibaba     32B       @cf/qwen/qwq-32b
+ 41  DeepSeek R1 Qwen  DeepSeek    32B       @cf/deepseek-ai/deepseek-r1-distill-qwen-32b
+ 42  GPT-OSS           OpenAI      120B      @cf/openai/gpt-oss-120b
+
+=====================================================================
+ SERVICE 8 - HUGGING FACE  (Inference Providers)
+=====================================================================
+ Sign up / key : https://huggingface.co/settings/tokens  (free account,
+                 token with "Inference Providers" permission)
+ Base URL      : https://router.huggingface.co/v1
+ API key name  : HF_TOKEN
+ Free limit    : small free monthly credit
+ Model list    : https://huggingface.co/models?inference_provider=all
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 43  Llama 3.1         Meta        8B        meta-llama/Llama-3.1-8B-Instruct
+ 44  Qwen 2.5          Alibaba     72B       Qwen/Qwen2.5-72B-Instruct
+ 45  DeepSeek V3       DeepSeek    671B MoE  deepseek-ai/DeepSeek-V3
+ 46  Gemma 2           Google      9B        google/gemma-2-9b-it
+
+=====================================================================
+ SERVICE 9 - MISTRAL AI  (la Plateforme)   * free plan not certain *
+=====================================================================
+ Sign up / key : https://console.mistral.ai  -> choose the free "Experiment" plan
+                 if it is offered (some 2026 guides say it was removed)
+ Base URL      : https://api.mistral.ai/v1
+ API key name  : MISTRAL_API_KEY
+ Model list    : https://docs.mistral.ai/getting-started/models/
+
+ #   Name              Company     Size      Model id
+ --  ----------------  ----------  --------  ---------------------------------------
+ 47  Mistral Small     Mistral AI  24B       mistral-small-latest
+ 48  Mistral Large     Mistral AI  large     mistral-large-latest
+ 49  Mistral Nemo      Mistral AI  12B       open-mistral-nemo
+ 50  Codestral         Mistral AI  code      codestral-latest
+
+=====================================================================
+ NOT FREE (need paid credit) - for reference only
+=====================================================================
+ Claude (Anthropic)  - works in ModelPilot already, needs ANTHROPIC_API_KEY
+ ChatGPT / GPT-6 (OpenAI), Grok (xAI), DeepSeek official API
+ GitHub Models       - retired by GitHub in July 2026
+
+=====================================================================
+ SUGGESTED MATCH-UPS  (pick ONE task, e.g. Support Reply)
+=====================================================================
+ A. ONE KEY ONLY (Groq)
+    Llama 3.1 8B  vs  Llama 3.3 70B  vs  GPT-OSS 120B  vs  Qwen 3 32B
+
+ B. DOES SIZE MATTER?  (same family, different sizes)
+    Llama 3.1 8B  vs  Llama 3.3 70B  vs  Llama 4 Scout       (Groq)
+    GPT-OSS 20B   vs  GPT-OSS 120B                           (Groq)
+
+ C. COMPANY BATTLE  (one model from each company)
+    Gemini Flash (Google)   vs  Llama 3.3 70B (Groq)
+    vs  GPT-OSS 120B (Groq) vs  DeepSeek V3 (SambaNova or OpenRouter)
+    vs  Mistral Small (OpenRouter)
+
+ D. SAME MODEL, DIFFERENT SERVICE  (who is fastest?)
+    GPT-OSS 120B on Groq  vs  Cerebras  vs  SambaNova  vs  NVIDIA
+    (quality should be the same - watch the "Waiting time")
+
+ E. REASONING MODELS
+    DeepSeek R1  vs  QwQ 32B  vs  GPT-OSS 120B
+    (slower, so they may lose on speed - try "Best quality")
+
+ F. SMALL & FAST
+    Phi 4 mini (NVIDIA)  vs  Llama 3.1 8B (Groq)  vs  Gemini Flash-Lite
+
+=====================================================================
+ HOW TO COMPARE - STEP BY STEP
+=====================================================================
+ 1. Get a free key (start with Groq) and add it to .env.
+ 2. Restart the ModelPilot backend so it reads the new key.
+ 3. Agents page -> "Register an agent" -> fill in the values above.
+    Use the SAME Task for all of them (e.g. "Support Reply").
+ 4. Benchmarks page -> open "Support Reply - Banking App" (or any
+    benchmark of that task) -> add your new versions as agents.
+ 5. Press "Run benchmark". Every model answers the same 4 jobs, twice.
+ 6. Results page -> open the run -> move the sliders -> see the winner.
+    Everything costs $0, so choose "Best quality" or "Fastest".
+=====================================================================

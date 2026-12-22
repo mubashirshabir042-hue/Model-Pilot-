@@ -1,0 +1,65 @@
+REAL LLM MODELS YOU CAN COMPARE IN MODELPILOT
+(list made 23 Dec 2026 - model names change often, so check each
+ company's own model page for the exact API name before adding it)
+
+How to read this list:
+  Strong  = best quality, slower, most expensive
+  Mid     = good balance of quality, speed and price
+  Fast    = cheapest and quickest, lower quality
+  Price   = US dollars per 1 million tokens (input / output), where known
+
+--------------------------------------------------------------------
+1. ANTHROPIC - CLAUDE           (works in ModelPilot NOW: needs ANTHROPIC_API_KEY)
+--------------------------------------------------------------------
+  Claude Fable 5.2    API name: claude-fable-5-2     Strong (most capable)
+  Claude Opus 5.5     API name: claude-opus-5-5      Strong
+  Claude Sonnet 5.5   API name: claude-sonnet-5-5    Mid
+  Claude Haiku 5.5    API name: claude-haiku-5-5     Fast
+
+--------------------------------------------------------------------
+2. OPENAI - CHATGPT / GPT       (needs the OpenAI-compatible adapter + OPENAI_API_KEY)
+--------------------------------------------------------------------
+  GPT-6.3 Astra       Strong   about $8 / $40   (released 11 Dec 2026)
+  (OpenAI also sells smaller "mini" models - check their model page)
+
+--------------------------------------------------------------------
+3. GOOGLE - GEMINI              (needs the adapter + GEMINI_API_KEY)
+--------------------------------------------------------------------
+  Gemini 4 Carbon     Strong   about $4 / $20
+  Gemini Helium       API name: gemini-helium   (released 18 Dec 2026)
+
+--------------------------------------------------------------------
+4. xAI - GROK                   (needs the adapter + XAI_API_KEY)
+--------------------------------------------------------------------
+  Grok 4.7            Strong   about $2 / $6
+
+--------------------------------------------------------------------
+5. DEEPSEEK                     (needs the adapter + DEEPSEEK_API_KEY)
+--------------------------------------------------------------------
+  DeepSeek V4.1 Flash API name: deepseek-flash   Fast, very cheap, open-weight
+
+--------------------------------------------------------------------
+6. MISTRAL                      (needs the adapter + MISTRAL_API_KEY)
+--------------------------------------------------------------------
+  Mistral 5 Flash     Mid      open-weight (preview, Dec 2026)
+  Mistral 5 Nano      Fast     open-weight (preview, Dec 2026)
+
+--------------------------------------------------------------------
+GOOD MATCH-UPS TO TRY
+--------------------------------------------------------------------
+  Flagship battle:   Claude Opus 5.5  vs  GPT-6.3 Astra  vs  Gemini 4 Carbon
+  Budget battle:     Claude Haiku 5.5 vs  DeepSeek V4.1 Flash vs Mistral 5 Nano
+  Same family:       Claude Opus 5.5  vs  Claude Sonnet 5.5  vs  Claude Haiku 5.5
+                     (works today with only the Anthropic key)
+  Value check:       Grok 4.7  vs  Claude Sonnet 5.5  vs  Gemini Helium
+
+--------------------------------------------------------------------
+NOTES
+--------------------------------------------------------------------
+  - Every real model call costs a little money on that company's account.
+    One benchmark run (4 jobs x 2 repeats = 8 answers) costs from well under
+    1 US cent (cheap models) to about 10 cents (most expensive) per model.
+  - Put API keys only in the .env file, never in chat or on GitHub.
+  - Scoring and comparing in ModelPilot is free - no key needed for that part.
+  - Non-Claude prices and names come from public trackers (Dec 2026) and may
+    be slightly off - confirm on each company's official pricing page.

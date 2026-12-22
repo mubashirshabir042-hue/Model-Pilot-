@@ -106,3 +106,20 @@ def test_product_description_rewards_features_and_punishes_hard_sell():
     hype = kit.score("The best in the world, buy now!!! UNBEATABLE.", d, c)
     assert good[1] == 10 and good[2] == 10 and good[3] == 10
     assert hype[1] == 0 and hype[3] < 5
+
+
+def test_extra_cold_email_rules_separate_good_and_bad_emails():
+    kit = kit_for("Cold Email Generation")
+    c = crit("Greeting & Sign-Off", "Value Proposition", "Role Relevance", "Customer Focus",
+             "Jargon-Free", "One Clear Ask")
+    d = {"prospect_name": "Amna Khalid", "title": "CFO", "company": "LedgerLoop", "industry": "Fintech",
+         "pain_point": "month-end close takes 9 days", "product": "CloseFast automated reconciliation",
+         "sender_name": "Saad"}
+    good = ("Hi Amna,\n\nA 9-day month-end close keeps your finance team at LedgerLoop busy for weeks. "
+            "As CFO of a growing fintech, you feel that most. CloseFast automates reconciliation, so teams "
+            "like yours cut the close to 3 days. Would you be open to a 15-minute demo on Tuesday?\n\nBest,\nSaad")
+    bad = ("Hello there,\n\nWe are an innovative, best-in-class company and we leverage synergy across our "
+           "end-to-end platform. Can we talk? Can I send a deck? Would you like a demo?\n\nThanks")
+    g, b = kit.score(good, d, c), kit.score(bad, d, c)
+    assert all(v >= 9 for v in g.values()), g
+    assert all(b[i] < g[i] for i in g), (g, b)

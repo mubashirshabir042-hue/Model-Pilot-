@@ -74,7 +74,7 @@ receives, the scoring rule for each criterion name, the simulated demo agent, an
 
 | Task | Input (JSONB) | Auto-scored criteria |
 |---|---|---|
-| Cold Email Generation | prospect, company, pain point, product, goal | Personalization, Clarity, Call To Action, Professional Tone, Conciseness |
+| Cold Email Generation | prospect, company, pain point, product, goal | Personalization, Clarity, Call To Action, Professional Tone, Conciseness, Greeting & Sign-Off, Value Proposition, Role Relevance, Customer Focus, Jargon-Free, One Clear Ask (`database/09_cold_email_rules.sql`) |
 | Text Summarization | document, key points, word limit | Coverage, Faithfulness, Conciseness, Readability |
 | Support Reply | customer, order, issue, resolution steps | Empathy, Resolution, Personalization, Professional Tone, Conciseness |
 | SQL Query Generation | question, schema, reference SQL, required clauses and tables | Correctness, Valid Syntax, Readability, Conciseness |

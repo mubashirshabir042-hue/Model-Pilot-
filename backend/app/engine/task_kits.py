@@ -130,7 +130,9 @@ def email_prompt(payload: dict[str, Any]) -> str:
         f"Their pain point: {payload.get('pain_point')}.\n"
         f"Our product: {payload.get('product')}.\n"
         f"Sender: {payload.get('sender_name')}. Goal: {payload.get('goal')}.\n"
-        "End with one clear call to action."
+        "Greet the prospect by first name and sign off with the sender's name.\n"
+        "Write about their problem (use \"you\"), avoid buzzwords, and end with exactly one "
+        "clear call to action."
     )
 
 

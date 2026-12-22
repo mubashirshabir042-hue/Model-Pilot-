@@ -1,0 +1,95 @@
+FREE ONLINE LLM MODELS TO COMPARE IN MODELPILOT  (nothing to install)
+Updated 23 Dec 2026. Free limits and model names change often:
+always copy the exact model id from the provider's own model page.
+
+====================================================================
+ READ FIRST
+====================================================================
+ * These models run on the company's servers. Your web app sends the
+   question over the internet and gets the answer back. No install.
+ * You only need a FREE API KEY from each site you want to use.
+   Put it ONLY in the .env file (never in the form, chat or GitHub).
+ * ModelPilot needs one new adapter option first:  openai_compatible
+   (Claude will add it). Until then these cannot be run.
+ * Cost fields in the form: type 0 and 0 (free).
+ * Free plans have daily limits. One ModelPilot run = 8 answers per
+   model, which is well inside every free limit below.
+
+ Removed from the old list: GitHub Models (GitHub retired it in July
+ 2026) and Ollama (needs an install).
+
+====================================================================
+ 1. GROQ  (groq.com - NOT Grok)   free key, no credit card, very fast
+====================================================================
+ Get key:   https://console.groq.com/keys
+ .env line: GROQ_API_KEY=your-key-here
+ Free limit: about 30 requests a minute (check the Limits page)
+
+ In the Agents form:
+   Adapter:       openai_compatible
+   Endpoint URL:  https://api.groq.com/openai/v1
+   API key name:  GROQ_API_KEY
+   Cost:          0 / 0
+
+ Name          Provider    Version     Model (type exactly)
+ ------------  ----------  ----------  ------------------------------------------
+ Llama         Meta        3.1-8B      llama-3.1-8b-instant
+ Llama         Meta        3.3-70B     llama-3.3-70b-versatile
+ Llama         Meta        4-Scout     meta-llama/llama-4-scout-17b-16e-instruct
+ GPT-OSS       OpenAI      120B        openai/gpt-oss-120b
+ Qwen          Alibaba     3-32B       qwen/qwen3-32b
+ Exact current ids: https://console.groq.com/docs/models
+
+====================================================================
+ 2. GOOGLE AI STUDIO  (Gemini)   free key with a Google account
+====================================================================
+ Get key:   https://aistudio.google.com  ->  "Get API key"
+ .env line: GEMINI_API_KEY=your-key-here
+ Free limit: shown in AI Studio (Flash models are the free ones)
+ Note: on the free plan Google may use your prompts to improve its products.
+
+ In the Agents form:
+   Adapter:       openai_compatible
+   Endpoint URL:  https://generativelanguage.googleapis.com/v1beta/openai/
+   API key name:  GEMINI_API_KEY
+   Cost:          0 / 0
+
+ Name          Provider    Version     Model
+ ------------  ----------  ----------  ------------------------------------------
+ Gemini Flash  Google      Flash       copy a "Flash" model id from AI Studio
+ Gemini Lite   Google      Flash-Lite  copy a "Flash-Lite" model id from AI Studio
+ Gemma         Google      4           copy the Gemma model id from AI Studio
+
+====================================================================
+ 3. OPENROUTER  (many companies, one key)   free key, about 50 free requests a day
+====================================================================
+ Get key:   https://openrouter.ai/keys
+ .env line: OPENROUTER_API_KEY=your-key-here
+
+ In the Agents form:
+   Adapter:       openai_compatible
+   Endpoint URL:  https://openrouter.ai/api/v1
+   API key name:  OPENROUTER_API_KEY
+   Cost:          0 / 0
+
+ Model: ONLY ids that end in  :free   - list here:
+        https://openrouter.ai/collections/free-models
+        (free models come and go, so pick from that page on the day)
+
+====================================================================
+ HOW TO COMPARE
+====================================================================
+ 1. Get one or two free keys above and add them to .env.
+ 2. Agents page -> register each model (values above).
+    Give them all the SAME Task, e.g. "Support Reply".
+ 3. Benchmarks page -> open e.g. "Support Reply - Banking App",
+    add the new versions as competing agents (at least 2).
+ 4. Press "Run benchmark".
+ 5. Results page -> open the run, move the sliders, see the winner.
+    All cost $0, so use "Best quality" or "Fastest" (not "Cheapest").
+
+ GOOD FREE MATCH-UPS
+   Only 1 key (Groq):   Llama 3.1 8B  vs  Llama 3.3 70B  vs  GPT-OSS 120B  vs  Qwen 3
+   Small vs big:        Llama 3.1 8B  vs  Llama 3.3 70B   (does size matter?)
+   2 keys:              Gemini Flash (Google)  vs  Llama 3.3 70B (Groq)
+                        vs  GPT-OSS 120B (Groq)
