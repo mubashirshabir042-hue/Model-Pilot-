@@ -17,7 +17,8 @@ import psycopg  # noqa: E402
 
 from app.config import settings  # noqa: E402
 
-SQL_FILES = ["01_schema.sql", "02_triggers.sql", "03_views.sql", "04_procedures.sql", "05_seed.sql"]
+SQL_FILES = ["01_schema.sql", "02_triggers.sql", "03_views.sql", "04_procedures.sql", "05_seed.sql",
+             "08_more_benchmarks.sql"]
 
 
 def build_schema():

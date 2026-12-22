@@ -48,6 +48,8 @@ export default function BenchmarkDetail() {
           <Link to="/benchmarks" className="muted small">← Benchmarks</Link>
           <h1>{b.name} <Badge>{b.status}</Badge></h1>
           <p className="muted">{b.goal}</p>
+          <p className="muted small">Press <b>Run benchmark</b>: every agent below answers every example job, and each
+            answer is scored with the rules below. The winner appears under Results.</p>
         </div>
         {canWrite && (
           <div className="head-actions">
@@ -63,17 +65,17 @@ export default function BenchmarkDetail() {
       <Message />
 
       <div className="stats">
-        <div className="stat"><span className="stat-label">Task</span><span className="stat-value sm">{b.task_name}</span>
+        <div className="stat"><span className="stat-label">Task type</span><span className="stat-value sm">{b.task_name}</span>
           {b.kit === 'generic' && <span className="muted small">generic scoring rules</span>}</div>
-        <div className="stat"><span className="stat-label">Test cases</span><span className="stat-value">{b.test_case_count}</span></div>
-        <div className="stat"><span className="stat-label">Criteria weight</span>
+        <div className="stat"><span className="stat-label">Example jobs</span><span className="stat-value">{b.test_case_count}</span></div>
+        <div className="stat"><span className="stat-label">Scoring weights (must total 1)</span>
           <span className={`stat-value ${Math.abs(Number(b.criteria_weight_total) - 1) > 0.01 ? 'text-bad' : ''}`}>{b.criteria_weight_total ?? 0} / 1</span></div>
         <div className="stat"><span className="stat-label">Repetitions</span><span className="stat-value">{b.repetitions}</span></div>
         <div className="stat"><span className="stat-label">Runs</span><span className="stat-value">{b.run_count}</span></div>
       </div>
 
       <div className="grid-2">
-        <Card title={`Participating agents (${b.participants.length})`}>
+        <Card title={`Competing agents (${b.participants.length})`}>
           <DataTable
             columns={[{ key: 'display_name', label: 'Version' }, { key: 'adapter_type', label: 'Adapter' },
               { key: 'is_active', label: 'Active' }, ...(canWrite ? [{ key: 'x', label: '' }] : [])]}
@@ -99,9 +101,9 @@ export default function BenchmarkDetail() {
           )}
         </Card>
 
-        <Card title="Evaluation criteria">
+        <Card title="Scoring rules (how each answer is marked)">
           <DataTable
-            columns={[{ key: 'name', label: 'Criterion' }, { key: 'weight', label: 'Weight' },
+            columns={[{ key: 'name', label: 'Rule' }, { key: 'weight', label: 'Weight' },
               { key: 'scale', label: 'Scale' }, { key: 'scoring_method', label: 'Scoring' },
               ...(canWrite ? [{ key: 'x', label: '' }] : [])]}
             rows={b.criteria}
@@ -128,10 +130,10 @@ export default function BenchmarkDetail() {
         </Card>
       </div>
 
-      <Card title={`Test cases (${b.test_cases.length})`}>
+      <Card title={`Example jobs / test cases (${b.test_cases.length})`}>
         <DataTable
           columns={[{ key: 'case_number', label: '#' }, { key: 'title', label: 'Title' }, { key: 'difficulty', label: 'Difficulty' },
-            { key: 'input_payload', label: 'Input (JSONB)' }, ...(canWrite ? [{ key: 'x', label: '' }] : [])]}
+            { key: 'input_payload', label: 'Input given to every agent (JSONB)' }, ...(canWrite ? [{ key: 'x', label: '' }] : [])]}
           rows={b.test_cases}
           render={{
             difficulty: (v) => <Badge>{v}</Badge>,
@@ -156,7 +158,7 @@ export default function BenchmarkDetail() {
         )}
       </Card>
 
-      <Card title="Run history">
+      <Card title="Past runs of this test">
         <DataTable
           columns={[{ key: 'run_id', label: '#' }, { key: 'triggered_by', label: 'By' }, { key: 'status', label: 'Status' },
             { key: 'result_count', label: 'Results' }, { key: 'error_count', label: 'Errors' },

@@ -22,9 +22,12 @@ def test_kit_lookup_and_generic_fallback():
     assert kit_for("Cold Email Generation") is COLD_EMAIL
     assert kit_for("text summarization") is SUMMARIZATION
     assert kit_for("Support Reply") is SUPPORT_REPLY
-    g = kit_for("Product Description", "Write a short product description.")
+    assert kit_for("SQL Query Generation").key == "sql_generation"
+    assert kit_for("Review Sentiment Classification").key == "sentiment"
+    assert kit_for("Product Description").key == "product_description"
+    g = kit_for("Translation", "Translate the text into French.")
     assert g.key == "generic"
-    assert "Product Description" in g.build_prompt({"product": "lamp"})
+    assert "Translation" in g.build_prompt({"text": "hello"})
 
 
 def test_summary_scores_reward_coverage_and_punish_invented_facts():
@@ -70,3 +73,36 @@ def test_simulated_agents_follow_profile_for_every_task():
                 total += sum(kit.score(out.text, payload, crit(*names)).values())
             return total / 30
         assert avg(0.9) > avg(0.2) + 5, kit.key
+
+
+def test_sql_scores_reward_needed_clauses_and_clean_syntax():
+    kit = kit_for("SQL Query Generation")
+    c = crit("Correctness", "Valid Syntax", "Readability", "Conciseness")
+    d = {"reference_sql": "SELECT c.city, SUM(o.total)\nFROM orders o\nJOIN customers c ON c.id = o.cid\nGROUP BY c.city;",
+         "required_keywords": ["JOIN", "GROUP BY", "SUM"], "required_tables": ["orders", "customers"]}
+    good = kit.score(d["reference_sql"], d, c)
+    bad = kit.score("Here is the query you can use: select city from orders", d, c)
+    assert good[1] == 10 and good[2] == 10 and good[3] == 10
+    assert bad[1] < 5 and bad[2] < 5 and bad[3] < 5
+
+
+def test_sentiment_scores_label_reason_and_format():
+    kit = kit_for("Review Sentiment Classification")
+    c = crit("Accuracy", "Explanation", "Format", "Conciseness")
+    d = {"review": "Battery died fast.", "expected_label": "negative", "aspects": ["battery"]}
+    good = kit.score("Label: negative\nReason: The battery dies too fast.", d, c)
+    wrong = kit.score("I think it is positive overall.", d, c)
+    assert good == {1: 10.0, 2: 10.0, 3: 10.0, 4: 10.0}
+    assert wrong[1] == 0 and wrong[3] < 5
+
+
+def test_product_description_rewards_features_and_punishes_hard_sell():
+    kit = kit_for("Product Description")
+    c = crit("Feature Coverage", "Audience Fit", "Professional Tone", "Conciseness")
+    d = {"product_name": "Volt X2", "features": ["30-hour battery life", "noise cancelling"],
+         "audience": "commuters", "max_words": 60}
+    good = kit.score("Meet the Volt X2, made for commuters. It offers 30-hour battery life and noise "
+                     "cancelling, so your trip stays quiet.", d, c)
+    hype = kit.score("The best in the world, buy now!!! UNBEATABLE.", d, c)
+    assert good[1] == 10 and good[2] == 10 and good[3] == 10
+    assert hype[1] == 0 and hype[3] < 5

@@ -2,17 +2,17 @@ import { useCallback, useEffect, useId, useState } from 'react'
 import { Area, AreaChart, Cell, Pie, PieChart, ResponsiveContainer } from 'recharts'
 import { api } from './api.js'
 
-// Consistent colour per agent version across every chart (readable on dark and light).
-const PALETTE = ['#8b5cf6', '#3b82f6', '#14b8a6', '#f59e0b', '#ec4899', '#22c55e', '#f43f5e', '#06b6d4',
-  '#a3e635', '#e879f9', '#fb923c', '#60a5fa', '#c084fc']
+// Consistent colour per agent version across every chart (fresh tones, readable on light and dark).
+const PALETTE = ['#0d9488', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#22c55e', '#06b6d4', '#ec4899',
+  '#84cc16', '#6366f1', '#fb923c', '#14b8a6', '#a855f7']
 export const colorFor = (versionId) => PALETTE[(Number(versionId) - 1) % PALETTE.length]
 
-// Result outcome colours (success / failed / timeout / error)
+// What happened to each answer: plain names and traffic-light colours
 export const OUTCOMES = [
-  ['success', 'Success', '#8b5cf6'],
-  ['failed', 'Failed', '#3b82f6'],
-  ['timeout', 'Timeout', '#f59e0b'],
-  ['error', 'Error', '#14b8a6'],
+  ['success', 'Worked', '#10b981'],
+  ['failed', 'Failed', '#f43f5e'],
+  ['timeout', 'Too slow', '#f59e0b'],
+  ['error', 'Crashed', '#94a3b8'],
 ]
 
 export function useLoad(path, deps = []) {
@@ -44,6 +44,11 @@ export function Card({ title, actions, children, className = '' }) {
       {children}
     </section>
   )
+}
+
+/** A friendly one-line explanation box at the top of a page. */
+export function Tip({ children }) {
+  return <div className="tip"><span className="icon" aria-hidden>💡</span><div>{children}</div></div>
 }
 
 export function Stat({ label, value, hint }) {
@@ -124,7 +129,7 @@ export function useAction() {
 /* ---------- Dashboard widgets ---------- */
 
 /** Tiny area chart for KPI tiles. */
-export function Sparkline({ data, color = '#8b5cf6', height = 38 }) {
+export function Sparkline({ data, color = '#0d9488', height = 38 }) {
   const id = useId().replace(/:/g, '')
   if (!data || data.length < 2) return <div style={{ height }} />
   return (
@@ -151,14 +156,15 @@ export function Delta({ value, unit = '', betterWhen = 'up', digits = 1 }) {
   return <span className={`delta ${cls}`}>{arrow} {Math.abs(value).toFixed(digits)}{unit} <em>vs previous run</em></span>
 }
 
-export function KpiCard({ icon, label, value, delta, spark, color }) {
+export function KpiCard({ icon, label, value, delta, spark, color, hint }) {
   return (
-    <div className="kpi">
+    <div className="kpi" title={hint}>
       <div className="kpi-top">
         <span className="kpi-label">{label}</span>
         <span className="kpi-icon" style={{ color }}>{icon}</span>
       </div>
       <div className="kpi-value">{value}</div>
+      {hint && <span className="kpi-hint">{hint}</span>}
       {delta}
       <Sparkline data={spark} color={color} />
     </div>
@@ -201,7 +207,7 @@ export function Gauge({ value, label, size = 150 }) {
       <svg viewBox="0 0 128 74" width={size}>
         <defs>
           <linearGradient id="gaugeGrad" x1="0" x2="1">
-            <stop offset="0%" stopColor="#6366f1" /><stop offset="100%" stopColor="#c084fc" />
+            <stop offset="0%" stopColor="#0d9488" /><stop offset="100%" stopColor="#0ea5e9" />
           </linearGradient>
         </defs>
         <path d="M12 66a52 52 0 0 1 104 0" fill="none" stroke="var(--track)" strokeWidth="10" strokeLinecap="round" />

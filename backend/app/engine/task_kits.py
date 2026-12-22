@@ -453,10 +453,254 @@ def generic_kit(task_name: str = "Generic task", description: str | None = None)
 
 
 # ---------------------------------------------------------------------------
+# 5. SQL query generation
+#    input: {"question", "schema", "reference_sql", "required_keywords": [...], "required_tables": [...]}
+#    The prompt never shows reference_sql; it only drives the demo agents.
+# ---------------------------------------------------------------------------
+SQL_PROSE = ("here is", "this query", "the following", "you can use")
+
+
+def sql_prompt(payload: dict[str, Any]) -> str:
+    return (
+        "Write one PostgreSQL query that answers the question. Reply with the SQL only, "
+        "ending with a semicolon.\n\n"
+        f"Schema:\n{payload.get('schema', '')}\n\nQuestion: {payload.get('question', '')}"
+    )
+
+
+def _has_token(sql: str, token: str) -> bool:
+    return re.search(r"\b" + r"\s+".join(map(re.escape, token.lower().split())) + r"\b", sql.lower()) is not None
+
+
+def score_sql_correctness(text: str, d: dict[str, Any]) -> float:
+    """Share of the clauses and tables the right answer needs that the query actually uses."""
+    needed = list(d.get("required_keywords", [])) + list(d.get("required_tables", []))
+    if not needed:
+        return 10.0
+    return _clamp(10 * sum(1 for t in needed if _has_token(text, t)) / len(needed))
+
+
+def score_sql_syntax(text: str, d: dict[str, Any]) -> float:
+    """Looks like one runnable statement: starts with SELECT/WITH, ends with ';', balanced brackets, no prose."""
+    t = text.strip()
+    s = 10.0
+    if not re.match(r"(?is)^(select|with)\b", t):
+        s -= 4
+    if not t.endswith(";"):
+        s -= 2
+    if t.count("(") != t.count(")"):
+        s -= 3
+    if any(p in t.lower() for p in SQL_PROSE):
+        s -= 3
+    return _clamp(s)
+
+
+def score_sql_readability(text: str, d: dict[str, Any]) -> float:
+    """Upper-case keywords and one clause per line."""
+    s = 10.0
+    if re.search(r"\b(select|from|where|join|group by|order by)\b", text):  # lower-case keywords
+        s -= 4
+    if "\n" not in text.strip():
+        s -= 4
+    return _clamp(s)
+
+
+def score_sql_length(text: str, d: dict[str, Any]) -> float:
+    ref = len(_words(d.get("reference_sql", ""))) or 20
+    return length_fit(len(_words(text)), int(ref * 0.6), int(ref * 1.5))
+
+
+def simulate_sql(d: dict[str, Any], p: dict[str, Any], rng: random.Random) -> str:
+    hit = _hit(p, rng)
+    lines = [ln for ln in d.get("reference_sql", "SELECT 1;").strip().rstrip(";").splitlines() if ln.strip()]
+    if not hit("accuracy") and len(lines) > 2:
+        # forget one clause (a JOIN, WHERE, GROUP BY or HAVING line): the classic wrong answer
+        droppable = [i for i, ln in enumerate(lines)
+                     if re.match(r"(?i)\s*(join|left join|where|group by|having|order by)\b", ln)]
+        if droppable:
+            lines.pop(rng.choice(droppable))
+    if not hit("brevity"):
+        lines.append("-- extra sort added just in case\nORDER BY 1")
+    sql = "\n".join(lines)
+    if not hit("style"):
+        sql = " ".join(ln.strip() for ln in sql.lower().splitlines() if not ln.strip().startswith("--"))
+    sql += ";"
+    if not hit("syntax"):
+        sql = "Here is the query you can use: " + sql.rstrip(";")
+    return sql
+
+
+SQL_GENERATION = TaskKit(
+    key="sql_generation",
+    build_prompt=sql_prompt,
+    system="You are an expert PostgreSQL developer. Reply with a single SQL query only.",
+    rules={
+        "correctness": score_sql_correctness,
+        "valid syntax": score_sql_syntax,
+        "readability": score_sql_readability,
+        "conciseness": score_sql_length,
+    },
+    simulate=simulate_sql,
+    input_template={"question": "", "schema": "", "reference_sql": "", "required_keywords": ["JOIN"],
+                    "required_tables": [""]},
+)
+
+
+# ---------------------------------------------------------------------------
+# 6. Review sentiment classification
+#    input: {"product", "review", "expected_label": positive|negative|neutral, "aspects": [...]}
+#    expected output:  "Label: negative\nReason: ..."
+# ---------------------------------------------------------------------------
+LABELS = ("positive", "negative", "neutral")
+
+
+def sentiment_prompt(payload: dict[str, Any]) -> str:
+    return (
+        "Classify the sentiment of this customer review as positive, negative or neutral.\n"
+        "Answer in exactly two lines:\nLabel: <positive|negative|neutral>\nReason: <one short sentence>\n\n"
+        f"Product: {payload.get('product', '')}\nReview: {payload.get('review', '')}"
+    )
+
+
+def _label_of(text: str) -> str | None:
+    m = re.search(r"(?im)^\s*label\s*:\s*(\w+)", text)
+    if m and m.group(1).lower() in LABELS:
+        return m.group(1).lower()
+    found = [(text.lower().find(lbl), lbl) for lbl in LABELS if lbl in text.lower()]
+    return min(found)[1] if found else None
+
+
+def score_sentiment_accuracy(text: str, d: dict[str, Any]) -> float:
+    return 10.0 if _label_of(text) == str(d.get("expected_label", "")).lower() else 0.0
+
+
+def score_sentiment_reason(text: str, d: dict[str, Any]) -> float:
+    return points_covered(text, d.get("aspects", []), threshold=1.0)
+
+
+def score_sentiment_format(text: str, d: dict[str, Any]) -> float:
+    s = 10.0
+    if not re.search(r"(?im)^\s*label\s*:\s*(positive|negative|neutral)\s*$", text):
+        s -= 6
+    if not re.search(r"(?im)^\s*reason\s*:", text):
+        s -= 4
+    return _clamp(s)
+
+
+def score_sentiment_length(text: str, d: dict[str, Any]) -> float:
+    return length_fit(len(_words(text)), 6, 40)
+
+
+def simulate_sentiment(d: dict[str, Any], p: dict[str, Any], rng: random.Random) -> str:
+    hit = _hit(p, rng)
+    expected = str(d.get("expected_label", "neutral")).lower()
+    label = expected if hit("accuracy") else rng.choice([lbl for lbl in LABELS if lbl != expected])
+    aspects = d.get("aspects", [])
+    if hit("explanation") and aspects:
+        reason = f"The customer talks about the {' and the '.join(aspects)}."
+    else:
+        reason = "The overall feeling of the text."
+    if not hit("brevity"):
+        reason += " " + PADDING
+    if hit("format"):
+        return f"Label: {label}\nReason: {reason}"
+    return f"I would say this review is mostly {label}. {reason}"
+
+
+SENTIMENT = TaskKit(
+    key="sentiment",
+    build_prompt=sentiment_prompt,
+    system="You are a precise review analyst. Follow the answer format exactly.",
+    rules={
+        "accuracy": score_sentiment_accuracy,
+        "explanation": score_sentiment_reason,
+        "format": score_sentiment_format,
+        "conciseness": score_sentiment_length,
+    },
+    simulate=simulate_sentiment,
+    input_template={"product": "", "review": "", "expected_label": "positive", "aspects": [""]},
+)
+
+
+# ---------------------------------------------------------------------------
+# 7. Product description writing
+#    input: {"product_name", "features": [...], "audience", "max_words"}
+# ---------------------------------------------------------------------------
+HARD_SELL = ("best in the world", "buy now", "act now", "once in a lifetime", "unbeatable")
+
+
+def product_prompt(payload: dict[str, Any]) -> str:
+    feats = "; ".join(payload.get("features", []))
+    return (
+        f"Write an online-store product description of at most {payload.get('max_words', 80)} words "
+        f"for {payload.get('product_name')}, aimed at {payload.get('audience')}.\n"
+        f"Mention these features: {feats}.\nPlain text, friendly and honest, no hype."
+    )
+
+
+def score_feature_coverage(text: str, d: dict[str, Any]) -> float:
+    return points_covered(text, d.get("features", []))
+
+
+def score_audience_fit(text: str, d: dict[str, Any]) -> float:
+    low = text.lower()
+    s = 0.0
+    if coverage(text, d.get("audience", "")) >= 0.5:
+        s += 6
+    if any(w in low for w in ("you ", "your ")):
+        s += 4
+    return _clamp(s)
+
+
+def score_product_tone(text: str, d: dict[str, Any]) -> float:
+    return polite_tone(text, d, HARD_SELL)
+
+
+def score_product_length(text: str, d: dict[str, Any]) -> float:
+    limit = int(d.get("max_words", 80))
+    return length_fit(len(_words(text)), int(limit * 0.4), limit)
+
+
+def simulate_product(d: dict[str, Any], p: dict[str, Any], rng: random.Random) -> str:
+    hit = _hit(p, rng)
+    name = d.get("product_name", "this product")
+    parts = [f"Meet the {name}, made for {d.get('audience')}." if hit("audience")
+             else f"Introducing the {name}."]
+    feats = [f for f in d.get("features", []) if hit("coverage")]
+    if feats:
+        parts.append("It offers " + "; ".join(feats) + ".")
+    if hit("audience"):
+        parts.append("Everything you need, without the fuss.")
+    if not hit("tone"):
+        parts.append(rng.choice(["The best in the world, buy now!!!", "UNBEATABLE value, act now!"]))
+    if not hit("brevity"):
+        parts.append(PADDING)
+    return " ".join(parts)
+
+
+PRODUCT_DESCRIPTION = TaskKit(
+    key="product_description",
+    build_prompt=product_prompt,
+    system="You are an honest e-commerce copywriter. Reply with the description only.",
+    rules={
+        "feature coverage": score_feature_coverage,
+        "audience fit": score_audience_fit,
+        "professional tone": score_product_tone,
+        "conciseness": score_product_length,
+    },
+    simulate=simulate_product,
+    input_template={"product_name": "", "features": ["", ""], "audience": "", "max_words": 80},
+)
+
+
+# ---------------------------------------------------------------------------
 KITS: dict[str, TaskKit] = {
     "cold email generation": COLD_EMAIL,
     "text summarization": SUMMARIZATION,
     "support reply": SUPPORT_REPLY,
+    "sql query generation": SQL_GENERATION,
+    "review sentiment classification": SENTIMENT,
+    "product description": PRODUCT_DESCRIPTION,
 }
 
 

@@ -4,16 +4,16 @@ import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YA
 import { fmt } from '../api.js'
 import Icon from '../icons.jsx'
 import {
-  Badge, Card, colorFor, Delta, Donut, Gauge, KpiCard, Loading, OUTCOMES, Progress, Swatch, useLoad,
+  Badge, Card, colorFor, Donut, Gauge, KpiCard, Loading, OUTCOMES, Progress, Swatch, useLoad,
 } from '../components.jsx'
 
-const TASK_COLORS = ['#8b5cf6', '#3b82f6', '#14b8a6', '#f59e0b', '#ec4899', '#22c55e']
+const TASK_COLORS = ['#0d9488', '#0ea5e9', '#f59e0b', '#f43f5e', '#8b5cf6', '#22c55e']
 const METRICS = [
-  ['outcomes', 'Outcomes'],
+  ['outcomes', 'Worked / failed'],
   ['avg_quality', 'Quality'],
-  ['success_rate', 'Success'],
+  ['success_rate', 'Reliability'],
   ['avg_cost_usd', 'Cost'],
-  ['avg_latency_ms', 'Latency'],
+  ['avg_latency_ms', 'Speed'],
 ]
 const METRIC_FMT = {
   avg_quality: (v) => Number(v).toFixed(2),
@@ -27,7 +27,6 @@ const weighted = (rows, key) => {
   const n = rows.reduce((a, r) => a + num(r.results), 0)
   return n ? rows.reduce((a, r) => a + num(r[key]) * num(r.results), 0) / n : null
 }
-const pctChange = (a, b) => (a == null || b == null || !b ? null : ((a - b) / b) * 100)
 
 export function timeAgo(v) {
   const s = (Date.now() - new Date(v).getTime()) / 1000
@@ -40,7 +39,7 @@ export function timeAgo(v) {
 export default function Dashboard() {
   const { data, error } = useLoad('/stats')
   const [task, setTask] = useState('all')
-  const [metric, setMetric] = useState('outcomes')
+  const [metric, setMetric] = useState('avg_quality')
 
   const view = useMemo(() => {
     if (!data) return null
@@ -68,7 +67,7 @@ export default function Dashboard() {
   }, [data, task])
 
   if (!data) return <Loading error={error} />
-  const { runs, last, prev, totals, rec } = view
+  const { runs, totals, rec } = view
   const series = (k) => runs.map((r) => num(r[k]))
   const done = data.setup.filter((s) => s.done).length
 
@@ -76,46 +75,62 @@ export default function Dashboard() {
     <>
       <div className="page-head">
         <div>
-          <h1>Overview</h1>
-          <p className="muted">Same task, same inputs, transparent trade-offs between AI agents.</p>
+          <h1>Welcome to ModelPilot</h1>
+          <p className="muted">ModelPilot gives several AI agents the same job, scores every answer, and tells you
+            which agent is best for your needs: the highest quality, the lowest cost or the fastest.</p>
         </div>
         <div className="head-actions">
-          <span className="chip"><span className={`live ${data.counts.running_runs ? 'on' : ''}`} />
-            Running now: {data.counts.running_runs}</span>
-          <span className="chip"><Icon name="benchmarks" size={14} />{data.counts.active_benchmarks} active benchmarks</span>
-          <Link className="btn" to="/benchmarks"><Icon name="play" size={15} />Run a benchmark</Link>
+          <span className="chip"><Icon name="benchmarks" size={14} />{data.counts.active_benchmarks} tests ready to run</span>
+          <Link className="btn" to="/benchmarks"><Icon name="play" size={15} />Run a test</Link>
         </div>
       </div>
 
+      <div className="howto">
+        <Link className="step" to="/benchmarks">
+          <span className="step-no">1</span>
+          <div><b>Pick a test</b><span>A test (benchmark) is a set of example jobs, like 4 customer emails to answer.</span></div>
+        </Link>
+        <Link className="step" to="/benchmarks">
+          <span className="step-no">2</span>
+          <div><b>Run it</b><span>Every agent gets exactly the same jobs. Each answer is scored automatically out of 10.</span></div>
+        </Link>
+        <Link className="step" to="/runs">
+          <span className="step-no">3</span>
+          <div><b>See the winner</b><span>Compare quality, cost and speed, then choose what matters most to you.</span></div>
+        </Link>
+      </div>
+
+      <h3 style={{ marginTop: 6 }}>Results so far</h3>
+
       <div className="segmented" role="tablist" aria-label="Task filter">
-        <button className={task === 'all' ? 'on' : ''} onClick={() => setTask('all')}>All tasks</button>
+        <button className={task === 'all' ? 'on' : ''} onClick={() => setTask('all')}>All task types</button>
         {view.tasks.map((t) => (
           <button key={t} className={task === t ? 'on' : ''} onClick={() => setTask(t)}>{t}</button>
         ))}
       </div>
 
       <div className="kpis">
-        <KpiCard label="Completed runs" value={runs.length} color="#a78bfa" icon={<Icon name="runs" size={16} />}
-          delta={<span className="delta flat">{totals.results} results stored</span>} spark={series('results')} />
-        <KpiCard label="Avg quality (/10)" value={fmt.num(totals.quality)} color="#8b5cf6" icon={<Icon name="star" size={16} />}
-          delta={<Delta value={last && prev ? num(last.avg_quality) - num(prev.avg_quality) : null} unit=" pts" digits={2} />}
+        <KpiCard label="Tests run" value={runs.length} color="#0d9488" icon={<Icon name="runs" size={16} />}
+          hint={`${totals.results} answers scored`} spark={series('results')} />
+        <KpiCard label="Average quality" value={fmt.num(totals.quality)} color="#8b5cf6" icon={<Icon name="star" size={16} />}
+          hint="score out of 10"
           spark={series('avg_quality')} />
-        <KpiCard label="Success rate" value={fmt.pct(totals.success)} color="#22c55e" icon={<Icon name="shield" size={16} />}
-          delta={<Delta value={last && prev ? (num(last.success_rate) - num(prev.success_rate)) * 100 : null} unit=" pts" />}
+        <KpiCard label="Answers that worked" value={fmt.pct(totals.success)} color="#10b981" icon={<Icon name="shield" size={16} />}
+          hint="no failure or time-out"
           spark={series('success_rate')} />
-        <KpiCard label="Avg cost per task" value={fmt.usd(totals.cost)} color="#3b82f6" icon={<Icon name="coin" size={16} />}
-          delta={<Delta value={pctChange(num(last?.avg_cost_usd), num(prev?.avg_cost_usd))} unit="%" betterWhen="down" />}
+        <KpiCard label="Cost per answer" value={fmt.usd(totals.cost)} color="#0ea5e9" icon={<Icon name="coin" size={16} />}
+          hint="average, in US dollars"
           spark={series('avg_cost_usd')} />
-        <KpiCard label="Avg latency" value={fmt.ms(totals.latency)} color="#14b8a6" icon={<Icon name="clock" size={16} />}
-          delta={<Delta value={pctChange(num(last?.avg_latency_ms), num(prev?.avg_latency_ms))} unit="%" betterWhen="down" />}
+        <KpiCard label="Waiting time" value={fmt.ms(totals.latency)} color="#06b6d4" icon={<Icon name="clock" size={16} />}
+          hint="average time to answer"
           spark={series('avg_latency_ms')} />
-        <KpiCard label="Total spend" value={fmt.usd(totals.spend)} color="#f59e0b" icon={<Icon name="bolt" size={16} />}
-          delta={<span className="delta flat">estimated from tokens</span>} spark={series('total_cost_usd')} />
+        <KpiCard label="Total spent" value={fmt.usd(totals.spend)} color="#f59e0b" icon={<Icon name="bolt" size={16} />}
+          hint="all tests together" spark={series('total_cost_usd')} />
       </div>
 
       <div className="overview-grid">
         <TrendCard runs={runs} tasks={view.tasks} metric={metric} setMetric={setMetric} />
-        <Card title="Getting started">
+        <Card title="Your checklist">
           <div className="setup-bar"><Progress value={done} max={data.setup.length} /></div>
           <div className="setup-count">{done}/{data.setup.length} complete</div>
           <ul className="checklist">
@@ -133,31 +148,31 @@ export default function Dashboard() {
       </div>
 
       <div className="overview-row">
-        <Card title="Result outcomes">
-          <Donut items={view.outcomes} total={totals.results} label="Results" />
+        <Card title="What happened to each answer">
+          <Donut items={view.outcomes} total={totals.results} label="Answers" />
         </Card>
 
-        <Card title="Latest recommendation" className="highlight"
-          actions={rec && <Link className="btn small ghost" to={`/runs/${rec.run_id}`}>Open run #{rec.run_id}</Link>}>
+        <Card title="Latest winner" className="highlight"
+          actions={rec && <Link className="btn small ghost" to={`/runs/${rec.run_id}`}>See details</Link>}>
           {rec ? (
             <div className="rec">
               <div className="rec-hero">
-                <Gauge value={rec.winner_score} label="weighted score" size={140} />
+                <Gauge value={rec.winner_score} label="overall score (0-1)" size={140} />
                 <div className="rec-text">
                   <div className="muted small">{rec.benchmark_name}</div>
                   <div className="rec-name"><Icon name="trophy" size={20} />{rec.recommended_agent}</div>
                   <div className="weights">
-                    <Badge>{`quality ${fmt.pct(rec.weight_quality)}`}</Badge>
-                    <Badge>{`cost ${fmt.pct(rec.weight_cost)}`}</Badge>
-                    <Badge>{`speed ${fmt.pct(rec.weight_latency)}`}</Badge>
-                    <Badge>{`success ${fmt.pct(rec.weight_success)}`}</Badge>
+                    <Badge>{`Quality ${fmt.pct(rec.weight_quality)}`}</Badge>
+                    <Badge>{`Low cost ${fmt.pct(rec.weight_cost)}`}</Badge>
+                    <Badge>{`Speed ${fmt.pct(rec.weight_latency)}`}</Badge>
+                    <Badge>{`Reliability ${fmt.pct(rec.weight_success)}`}</Badge>
                   </div>
-                  <div className="muted small" style={{ marginTop: 6 }}>Requested by {rec.requested_by} · {timeAgo(rec.created_at)}</div>
+                  <div className="muted small" style={{ marginTop: 6 }}>Chosen by {rec.requested_by} · {timeAgo(rec.created_at)}</div>
                 </div>
               </div>
               <p className="small">{rec.explanation}</p>
             </div>
-          ) : <div className="empty">No recommendation saved for this task yet.</div>}
+          ) : <div className="empty">No winner picked for this task type yet.</div>}
         </Card>
 
         <Card title="Recent activity" actions={<Link className="small" to="/runs">View all runs</Link>}>
@@ -165,7 +180,7 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Card title="Top agents" actions={<span className="muted small">across all completed runs · view v_agent_overall_performance</span>}>
+      <Card title="Best agents so far" actions={<span className="db-note">from the database view v_agent_overall_performance</span>}>
         <Leaders rows={view.leaders} />
       </Card>
     </>
@@ -187,13 +202,13 @@ function TrendCard({ runs, tasks, metric, setMetric }) {
   const f = METRIC_FMT[metric] ?? ((v) => v)
 
   return (
-    <Card title="Run trend" actions={
+    <Card title="How results changed, test by test" actions={
       <div className="segmented">
         {METRICS.map(([k, label]) => (
           <button key={k} className={metric === k ? 'on' : ''} onClick={() => setMetric(k)}>{label}</button>
         ))}
       </div>}>
-      {runs.length === 0 ? <div className="empty">No completed runs yet.</div> : (
+      {runs.length === 0 ? <div className="empty">No tests have been run yet.</div> : (
         <>
           <ResponsiveContainer width="100%" height={270}>
             <AreaChart data={data} margin={{ top: 10, right: 10, left: -6, bottom: 0 }}>
@@ -212,7 +227,7 @@ function TrendCard({ runs, tasks, metric, setMetric }) {
                 tickFormatter={(v) => (metric === 'outcomes' ? v : metric === 'avg_cost_usd' ? `$${v.toFixed(4)}`
                   : metric === 'success_rate' ? `${Math.round(v * 100)}%` : metric === 'avg_latency_ms' ? fmt.ms(v) : v)} />
               <Tooltip
-                labelFormatter={(l) => `Run ${l} · ${byRun[l]?.benchmark_name ?? ''}`}
+                labelFormatter={(l) => `Test run ${l} · ${byRun[l]?.benchmark_name ?? ''}`}
                 formatter={(v, name) => [metric === 'outcomes' ? v : f(v), name]} />
               {areas.map((a) => (
                 <Area key={a.key} type="monotone" dataKey={a.key} name={a.name} stackId={a.stack} connectNulls
@@ -254,8 +269,8 @@ function Leaders({ rows }) {
     <div className="table-wrap">
       <table className="leaders">
         <thead>
-          <tr><th>#</th><th>Agent</th><th>Task</th><th>Avg quality</th><th>Success</th>
-            <th>Avg cost</th><th>Avg latency</th><th>Runs</th></tr>
+          <tr><th>#</th><th>Agent</th><th>Task type</th><th>Quality (out of 10)</th><th>Worked</th>
+            <th>Cost per answer</th><th>Waiting time</th><th>Tests</th></tr>
         </thead>
         <tbody>
           {rows.map((r, i) => (

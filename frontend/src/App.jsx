@@ -14,11 +14,11 @@ const UserContext = createContext(null)
 export const useUser = () => useContext(UserContext)
 
 const NAV = [
-  ['/', 'Overview', 'overview'],
-  ['/agents', 'Agents', 'agents'],
-  ['/benchmarks', 'Benchmarks', 'benchmarks'],
-  ['/runs', 'Runs & Compare', 'runs'],
-  ['/reports', 'SQL Reports', 'reports'],
+  ['/', 'Overview', 'overview', 'Summary and how it works'],
+  ['/benchmarks', 'Benchmarks', 'benchmarks', 'Tests you can run'],
+  ['/runs', 'Results', 'runs', 'Compare agents, find the winner'],
+  ['/agents', 'Agents', 'agents', 'The AI tools being tested'],
+  ['/reports', 'SQL Reports', 'reports', 'Database queries behind it'],
 ]
 
 const initials = (name = '') => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
@@ -27,7 +27,7 @@ export default function App() {
   const [users, setUsers] = useState([])
   const [userId, setUserId] = useState(() => Number(localStorage.getItem('mp_user')) || 1)
   const [health, setHealth] = useState(null)
-  const [theme, setTheme] = useState(() => localStorage.getItem('mp_theme') || 'dark')
+  const [theme, setTheme] = useState(() => localStorage.getItem('mp_theme_v2') || 'light')
 
   useEffect(() => {
     api.get('/users').then(setUsers).catch(() => {})
@@ -35,7 +35,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('mp_theme', theme)
+    localStorage.setItem('mp_theme_v2', theme)
   }, [theme])
 
   const user = users.find((u) => u.user_id === userId)
@@ -47,18 +47,20 @@ export default function App() {
         <aside className="sidebar">
           <Link to="/" className="brand">
             <span className="logo"><Icon name="layers" size={18} /></span>
-            <div><strong>ModelPilot</strong><small>Agent benchmarking</small></div>
+            <div><strong>ModelPilot</strong><small>Find the best AI agent</small></div>
           </Link>
           <nav>
-            {NAV.map(([to, label, icon]) => (
-              <NavLink key={to} to={to} end={to === '/'}><Icon name={icon} />{label}</NavLink>
+            {NAV.map(([to, label, icon, sub]) => (
+              <NavLink key={to} to={to} end={to === '/'}>
+                <Icon name={icon} /><span className="nav-text">{label}<small>{sub}</small></span>
+              </NavLink>
             ))}
           </nav>
 
           <div className="side-bottom">
             <button className="theme-toggle" onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}>
               <Icon name={theme === 'dark' ? 'moon' : 'sun'} />
-              <span>{theme === 'dark' ? 'Dark mode' : 'Light mode'}</span>
+              <span>Dark mode</span>
               <span className={`switch ${theme === 'dark' ? 'on' : ''}`}><i /></span>
             </button>
             <div className="db-card">
@@ -150,7 +152,7 @@ function GlobalSearch() {
   return (
     <div className="search" ref={ref}>
       <Icon name="search" size={16} />
-      <input value={q} placeholder="Search agents, benchmarks, runs…" onFocus={() => setOpen(true)}
+      <input value={q} placeholder="Search for an agent, test or result…" onFocus={() => setOpen(true)}
         onChange={(e) => { setQ(e.target.value); setOpen(true) }} onKeyDown={onKey} aria-label="Search" />
       {open && q.trim().length >= 2 && (
         <div className="popover search-results">

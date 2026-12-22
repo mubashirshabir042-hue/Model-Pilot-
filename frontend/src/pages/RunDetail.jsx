@@ -6,12 +6,14 @@ import {
 } from 'recharts'
 import { api, fmt } from '../api.js'
 import { useUser } from '../App.jsx'
-import { Badge, Card, colorFor, DataTable, Loading, Swatch, useAction, useLoad } from '../components.jsx'
+import { Badge, Card, colorFor, DataTable, Loading, Swatch, Tip, useAction, useLoad } from '../components.jsx'
+
+const PRESET_LABEL = { balanced: 'Balanced', quality_first: 'Best quality', budget: 'Cheapest', speed: 'Fastest' }
 
 const FACTORS = [
   ['quality', 'Quality', '#8b5cf6'],
-  ['cost', 'Low cost', '#22c55e'],
-  ['latency', 'Speed', '#06b6d4'],
+  ['cost', 'Low cost', '#10b981'],
+  ['latency', 'Speed', '#0ea5e9'],
   ['success', 'Reliability', '#f59e0b'],
 ]
 
@@ -26,15 +28,18 @@ export default function RunDetail() {
     <>
       <div className="page-head">
         <div>
-          <Link to="/runs" className="muted small">← Runs</Link>
-          <h1>Run #{run.run_id} <Badge>{run.status}</Badge></h1>
+          <Link to="/runs" className="muted small">← All results</Link>
+          <h1>Test run #{run.run_id} <Badge>{run.status}</Badge></h1>
           <p className="muted">
             <Link to={`/benchmarks/${run.benchmark_id}`}>{run.benchmark_name}</Link> · by {run.triggered_by} ·{' '}
-            {fmt.date(run.started_at)} · {run.result_count} results · {run.error_count} errors · {fmt.usd(run.total_cost_usd)} total
+            {fmt.date(run.started_at)} · {run.result_count} answers · {run.error_count} {run.error_count === 1 ? 'problem' : 'problems'} · {fmt.usd(run.total_cost_usd)} spent
             {run.notes ? ` · “${run.notes}”` : ''}
           </p>
         </div>
       </div>
+
+      <Tip>Move the sliders to say <b>what matters most to you</b> (quality, low cost, speed or reliability).
+        The ranking updates instantly, and the agent at the top is the best choice for those priorities.</Tip>
 
       {presets && run.metrics.length >= 2 && (
         <ComparePanel run={run} presets={presets} onSaved={reload} />
@@ -44,16 +49,17 @@ export default function RunDetail() {
 
       <div className="grid-2">
         <CriteriaRadar rows={run.criteria} />
-        <Card title="Normalized metrics (view v_run_normalized_metrics)">
+        <Card title="Side-by-side scores (0 to 1, higher is better)">
           <DataTable
             columns={[{ key: 'display_name', label: 'Agent' }, { key: 'norm_quality', label: 'Quality' },
-              { key: 'norm_cost', label: 'Cost' }, { key: 'norm_latency', label: 'Latency' },
-              { key: 'norm_success', label: 'Success' }, { key: 'rank_quality', label: 'Rank Q' },
-              { key: 'rank_cost', label: 'Rank $' }]}
+              { key: 'norm_cost', label: 'Low cost' }, { key: 'norm_latency', label: 'Speed' },
+              { key: 'norm_success', label: 'Reliability' }, { key: 'rank_quality', label: 'Quality rank' },
+              { key: 'rank_cost', label: 'Price rank' }]}
             rows={run.metrics}
             render={{ display_name: (v, r) => <><Swatch id={r.version_id} />{v}</> }}
           />
-          <p className="muted small">0–1 within this run, 1 = best. Cost and latency are inverted (cheaper/faster = higher).</p>
+          <p className="muted small">1 = best agent in this run on that point, 0 = worst. Cheaper and faster get higher numbers.
+            <span className="db-note"> Source: database view v_run_normalized_metrics.</span></p>
         </Card>
       </div>
 
@@ -80,14 +86,14 @@ function ComparePanel({ run, presets, onSaved }) {
 
   const total = Object.values(weights).reduce((a, b) => a + Number(b), 0)
   const save = () => act(() => api.post(`/runs/${run.run_id}/compare`, { user_id: userId, weights }),
-    'Comparison saved to tables comparisons + comparison_rankings.').then((r) => r && onSaved())
+    'Saved! You can find it under “Saved comparisons” below.').then((r) => r && onSaved())
 
   const chartData = preview?.rankings.map((r) => ({ name: r.display_name, ...r.contributions }))
 
   return (
     <Card title="What matters to you?" className="highlight"
       actions={<div className="presets">{Object.keys(presets).map((k) => (
-        <button key={k} className="btn small ghost" onClick={() => setWeights(presets[k])}>{k.replace('_', ' ')}</button>))}</div>}>
+        <button key={k} className="btn small ghost" onClick={() => setWeights(presets[k])}>{PRESET_LABEL[k] ?? k.replace('_', ' ')}</button>))}</div>}>
       <div className="compare">
         <div className="sliders">
           {FACTORS.map(([k, label, color]) => (
@@ -98,8 +104,8 @@ function ComparePanel({ run, presets, onSaved }) {
               <b>{total > 0 ? Math.round((weights[k] / total) * 100) : 0}%</b>
             </label>
           ))}
-          <p className="muted small">Weights are normalized to sum to 100%.</p>
-          {canWrite && <button className="btn" disabled={busy || !preview} onClick={save}>Save this comparison</button>}
+          <p className="muted small">The percentages always add up to 100%. Or pick a ready-made option above.</p>
+          {canWrite && <button className="btn" disabled={busy || !preview} onClick={save}>Save this choice</button>}
           <Message />
         </div>
         <div className="ranking">
@@ -135,10 +141,10 @@ function ComparePanel({ run, presets, onSaved }) {
 /* ---------- Four headline metrics ---------- */
 function MetricCharts({ metrics }) {
   const charts = [
-    ['avg_quality', 'Avg quality (/10) ↑', (v) => Number(v).toFixed(2)],
-    ['avg_cost_usd', 'Avg cost per task ↓', fmt.usd],
-    ['avg_latency_ms', 'Avg latency ↓', fmt.ms],
-    ['success_rate', 'Success rate ↑', fmt.pct],
+    ['avg_quality', 'Quality out of 10 (higher is better)', (v) => Number(v).toFixed(2)],
+    ['avg_cost_usd', 'Cost per answer (lower is better)', fmt.usd],
+    ['avg_latency_ms', 'Waiting time (lower is better)', fmt.ms],
+    ['success_rate', 'Answers that worked (higher is better)', fmt.pct],
   ]
   const data = metrics.map((m) => ({ ...m, avg_quality: +m.avg_quality, avg_cost_usd: +m.avg_cost_usd,
     avg_latency_ms: +m.avg_latency_ms, success_rate: +m.success_rate }))
@@ -175,7 +181,7 @@ function CriteriaRadar({ rows }) {
     return { data: Object.values(byCrit), agents }
   }, [rows])
   return (
-    <Card title="Score per criterion (view v_criterion_breakdown)">
+    <Card title="Score on each scoring rule (out of 10)">
       <ResponsiveContainer width="100%" height={300}>
         <RadarChart data={data} outerRadius="70%">
           <PolarGrid />
@@ -194,10 +200,10 @@ function CriteriaRadar({ rows }) {
 function SavedComparisons({ list }) {
   if (!list.length) return null
   return (
-    <Card title="Saved recommendations for this run">
+    <Card title="Saved choices for this run">
       <DataTable
         columns={[{ key: 'comparison_id', label: '#' }, { key: 'recommended_agent', label: 'Recommended' },
-          { key: 'winner_score', label: 'Score' }, { key: 'w', label: 'Q / $ / Speed / Success' },
+          { key: 'winner_score', label: 'Score' }, { key: 'w', label: 'Quality / Cost / Speed / Reliability' },
           { key: 'requested_by', label: 'By' }, { key: 'explanation', label: 'Why' }]}
         rows={list}
         render={{

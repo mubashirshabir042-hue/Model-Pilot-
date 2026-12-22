@@ -4,8 +4,10 @@ CSC204 Database Systems semester project · Saad Sajjad (25SP-033-AI), Mubashir 
 
 ModelPilot gives several AI agents the **same task and the same inputs**. It records quality, cost, latency
 and errors in PostgreSQL, then recommends an agent **for the user's chosen priorities** and explains the
-trade-offs. It benchmarks agents of any task category. The demo data has three, each with its own
-benchmark and competing agents: **cold-email generation**, **text summarization** and **customer-support replies**.
+trade-offs. It benchmarks agents of any task category. The demo data has six task categories and
+17 benchmarks (16 active), each with competing agents: **cold-email generation**, **text summarization**,
+**customer-support replies**, **SQL query generation**, **review sentiment classification** and
+**product descriptions** (`database/05_seed.sql` + `database/08_more_benchmarks.sql`).
 
 | Layer | Tech | Where |
 |---|---|---|
@@ -58,7 +60,7 @@ Tests: `cd backend; ..\.venv\Scripts\python.exe -m pytest -q`
 
 ## 3. Using it
 
-1. **Overview**: filter by task; KPI tiles with sparklines and change vs the previous run; a run trend chart (outcomes, quality, success, cost, latency); a getting-started checklist; the result-outcome donut; the latest recommendation with its score gauge; recent activity and the top agents. The top bar has global search and a bell for things that need attention; the sidebar has a dark/light mode switch.
+1. **Overview**: a three-step "how it works" guide; filter by task; KPI tiles with sparklines; a run trend chart (outcomes, quality, success, cost, latency); a getting-started checklist; the result-outcome donut; the latest recommendation with its score gauge; recent activity and the top agents. The top bar has global search and a bell for things that need attention; the sidebar has a dark mode switch (light is the default).
 2. **Benchmarks**: pick *Cold Email - SaaS Prospects*, *Summarization - Company Reports* or *Support Reply - E-commerce Tickets*. Each shows test cases (JSONB inputs), weighted criteria and participants. Press **Run benchmark**. The **Task categories** card at the bottom lists every task and lets you add a new one.
 3. **Run page**: move the priority sliders (quality / cost / speed / reliability) to see the ranking and explanation change live. **Save** stores it in `comparisons` + `comparison_rankings`. Expand any result to read the agent's output and override a score as a human reviewer.
 4. **SQL Reports**: 12 course queries (JOIN, GROUP BY/HAVING, subqueries, EXISTS, window functions, views). The SQL shown is the SQL that runs.
@@ -75,6 +77,9 @@ receives, the scoring rule for each criterion name, the simulated demo agent, an
 | Cold Email Generation | prospect, company, pain point, product, goal | Personalization, Clarity, Call To Action, Professional Tone, Conciseness |
 | Text Summarization | document, key points, word limit | Coverage, Faithfulness, Conciseness, Readability |
 | Support Reply | customer, order, issue, resolution steps | Empathy, Resolution, Personalization, Professional Tone, Conciseness |
+| SQL Query Generation | question, schema, reference SQL, required clauses and tables | Correctness, Valid Syntax, Readability, Conciseness |
+| Review Sentiment Classification | review, expected label, aspects | Accuracy, Explanation, Format, Conciseness |
+| Product Description | product name, features, audience, word limit | Feature Coverage, Audience Fit, Professional Tone, Conciseness |
 | *any new task* | any JSON object (optional `max_words`) | Relevance, Clarity/Readability, Conciseness, Professional Tone (generic kit) |
 
 A task added from the UI works at once with the generic kit. Criteria with other names are scored by a

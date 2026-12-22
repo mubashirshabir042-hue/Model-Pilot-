@@ -33,17 +33,20 @@ export default function Benchmarks() {
   return (
     <>
       <div className="page-head">
-        <h1>Benchmarks</h1>
-        <p className="muted">A benchmark = task + test cases + weighted criteria + participating agent versions.</p>
+        <div>
+          <h1>Benchmarks</h1>
+          <p className="muted">A benchmark is a ready-made test: a set of example jobs (test cases), the rules used to
+            score each answer (criteria), and the agents that compete. Click a name to open it and press <b>Run</b>.</p>
+        </div>
       </div>
       <Message />
       <Card>
         <DataTable
-          columns={[{ key: 'name', label: 'Benchmark' }, { key: 'project_name', label: 'Project' },
-            { key: 'task_name', label: 'Task' }, { key: 'status', label: 'Status' },
-            { key: 'test_case_count', label: 'Test cases' }, { key: 'criteria_count', label: 'Criteria' },
-            { key: 'criteria_weight_total', label: 'Σ weights' }, { key: 'participant_count', label: 'Agents' },
-            { key: 'run_count', label: 'Runs' }, { key: 'last_run_at', label: 'Last run' }]}
+          columns={[{ key: 'name', label: 'Benchmark' }, { key: 'task_name', label: 'Task type' },
+            { key: 'project_name', label: 'Project' }, { key: 'status', label: 'Status' },
+            { key: 'test_case_count', label: 'Example jobs' }, { key: 'criteria_count', label: 'Scoring rules' },
+            { key: 'criteria_weight_total', label: 'Weights total' }, { key: 'participant_count', label: 'Agents' },
+            { key: 'run_count', label: 'Times run' }, { key: 'last_run_at', label: 'Last run' }]}
           rows={data}
           render={{
             name: (v, r) => <Link to={`/benchmarks/${r.benchmark_id}`}>{v}</Link>,
@@ -55,7 +58,7 @@ export default function Benchmarks() {
         />
       </Card>
       {canWrite && (
-        <Card title="New benchmark">
+        <Card title="Create your own benchmark">
           <form className="form" onSubmit={submit}>
             <label>Name<input required minLength={2} value={form.name} onChange={set('name')} /></label>
             <label>Project

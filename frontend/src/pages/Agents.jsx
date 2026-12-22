@@ -34,8 +34,11 @@ export default function Agents() {
   return (
     <>
       <div className="page-head">
-        <h1>Agents</h1>
-        <p className="muted">Registered agents and their versions (tables <code>agents</code> 1—N <code>agent_versions</code>).</p>
+        <div>
+          <h1>Agents</h1>
+          <p className="muted">The AI tools being compared. Each agent can have several versions (v1.0, v2.0 …), and each
+            version is tested separately. <span className="db-note">Tables agents 1—N agent_versions.</span></p>
+        </div>
       </div>
       {!data.llm_available && (
         <div className="notice">The LiveLLM agents (real Claude models) are inactive: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> to benchmark a real model.</div>

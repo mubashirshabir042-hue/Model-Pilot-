@@ -17,8 +17,12 @@ export default function Reports() {
   return (
     <>
       <div className="page-head">
-        <h1>SQL Reports</h1>
-        <p className="muted">Each report runs the exact SQL shown, loaded from <code>database/06_reports.sql</code>, in a read-only transaction.</p>
+        <div>
+          <h1>SQL Reports</h1>
+          <p className="muted">Ready-made database queries that answer questions like “which agent is best overall?”.
+            Pick one on the left to see the SQL and its live result. <span className="db-note">Loaded from
+            database/06_reports.sql and run read-only.</span></p>
+        </div>
       </div>
       <div className="reports">
         <div className="report-list">
