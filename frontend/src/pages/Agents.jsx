@@ -4,9 +4,9 @@ import { useUser } from '../App.jsx'
 import { Badge, Card, DataTable, Loading, Swatch, useAction, useLoad } from '../components.jsx'
 
 const EMPTY = { name: '', provider: '', description: '', task_id: '', version_label: 'v1.0',
-  adapter_type: 'openai_compatible', endpoint_url: '', model_name: '', api_key_env: '', cin: 0, cout: 0 }
+  adapter_type: 'openai_compatible', endpoint_url: '', model_name: '', api_key: '', api_key_env: '', cin: 0, cout: 0 }
 
-// Free online APIs that speak the OpenAI format: picking one fills in the URL and key name
+// Free online APIs that speak the OpenAI format: picking one fills in the URL (and an example model)
 const SERVICES = [
   ['Groq', 'https://api.groq.com/openai/v1', 'GROQ_API_KEY', 'llama-3.1-8b-instant'],
   ['Google AI Studio (Gemini)', 'https://generativelanguage.googleapis.com/v1beta/openai/', 'GEMINI_API_KEY', ''],
@@ -38,6 +38,7 @@ export default function Agents() {
         endpoint_url: form.endpoint_url || null, model_name: form.model_name || null,
         config: form.adapter_type === 'openai_compatible' && form.api_key_env
           ? { api_key_env: form.api_key_env.trim() } : {},
+        api_key: form.adapter_type === 'openai_compatible' && form.api_key.trim() ? form.api_key.trim() : null,
         cost_per_1k_input_tokens: Number(form.cin), cost_per_1k_output_tokens: Number(form.cout),
       },
     }), 'Agent registered.')
@@ -112,7 +113,7 @@ export default function Agents() {
               <label>Service (fills the boxes)
                 <select value="" onChange={(e) => {
                   const s = SERVICES[Number(e.target.value)]
-                  if (s) setForm({ ...form, endpoint_url: s[1], api_key_env: s[2], model_name: form.model_name || s[3],
+                  if (s) setForm({ ...form, endpoint_url: s[1], model_name: form.model_name || s[3],
                     provider: form.provider || s[0] })
                 }}>
                   <option value="">Choose a free service…</option>
@@ -122,12 +123,11 @@ export default function Agents() {
               <label>API URL<input required type="url" placeholder="https://api.groq.com/openai/v1"
                 value={form.endpoint_url} onChange={set('endpoint_url')} /></label>
               <label>Model<input required placeholder="llama-3.1-8b-instant" value={form.model_name} onChange={set('model_name')} /></label>
-              <label>API key name (from .env)<input placeholder="GROQ_API_KEY" pattern="[A-Z][A-Z0-9_]*_(API_KEY|KEY|TOKEN|API_TOKEN)"
-                title="The NAME of the line in .env, e.g. GROQ_API_KEY. Never paste the key itself here."
-                value={form.api_key_env} onChange={(e) => setForm({ ...form, api_key_env: e.target.value.toUpperCase() })} /></label>
-              <p className="muted small wide">Online models can do any task, so no task is needed: you can add this
-                agent to any benchmark later. Put the key itself in the <code>.env</code> file (e.g. <code>GROQ_API_KEY=gsk_…</code>) and
-                restart the backend. Free models: leave the prices at 0.</p>
+              <label>API key<input type="password" autoComplete="off" placeholder="paste your free key, e.g. gsk_…"
+                value={form.api_key} onChange={set('api_key')} /></label>
+              <p className="muted small wide">No task needed: online models can do every task, so you can add this agent
+                to any benchmark afterwards. The key is saved with this agent and is never shown again on any page.
+                Free models: leave the prices at 0.</p>
             </>)}
             <label>$ / 1k input tokens<input type="number" step="0.0001" min="0" value={form.cin} onChange={set('cin')} /></label>
             <label>$ / 1k output tokens<input type="number" step="0.0001" min="0" value={form.cout} onChange={set('cout')} /></label>

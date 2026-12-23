@@ -54,3 +54,16 @@ def test_strips_reasoning_and_blocks_unsafe_key_names(monkeypatch):
             from app.schemas import VersionIn
             VersionIn(version_label="v1", adapter_type="openai_compatible", endpoint_url="https://x.test/v1",
                       model_name="m", config={"api_key_env": bad})
+
+
+def test_key_typed_in_form_is_stored_in_config_and_used(monkeypatch):
+    from app.schemas import VersionIn
+    v = VersionIn(version_label="v1", adapter_type="openai_compatible", endpoint_url="https://x.test/v1",
+                  model_name="m", api_key="gsk_formkey123")
+    assert v.config["api_key"] == "gsk_formkey123" and v.api_key is None
+    seen = {}
+    monkeypatch.delenv("DEMO_API_KEY", raising=False)
+    monkeypatch.setattr(adapters.httpx, "post", fake_post(seen=seen))
+    version = {**VERSION, "config": v.config}
+    out = OpenAICompatibleAdapter(version, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
+    assert out.status == "success" and seen["headers"]["Authorization"] == "Bearer gsk_formkey123"

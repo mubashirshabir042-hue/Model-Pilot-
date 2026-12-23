@@ -30,6 +30,8 @@ class VersionIn(BaseModel):
     endpoint_url: HttpUrl | None = None
     model_name: str | None = None
     config: dict[str, Any] = Field(default_factory=dict)
+    # write-only: typed in the Register form, saved in config.api_key, never sent back by the API
+    api_key: str | None = Field(None, max_length=400, pattern=r"^\S*$")
     cost_per_1k_input_tokens: float = Field(0, ge=0)
     cost_per_1k_output_tokens: float = Field(0, ge=0)
     is_active: bool = True
@@ -44,6 +46,9 @@ class VersionIn(BaseModel):
             from .engine.adapters import valid_key_name
             if not self.endpoint_url or not self.model_name:
                 raise ValueError("openai_compatible agents need an API URL and a model name")
+            if self.api_key:
+                self.config = {**self.config, "api_key": self.api_key.strip()}
+                self.api_key = None
             if not valid_key_name(self.config.get("api_key_env")):
                 raise ValueError("API key name must look like GROQ_API_KEY (letters, digits, _ ; "
                                  "ending in _API_KEY, _KEY or _TOKEN)")

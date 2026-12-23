@@ -7,10 +7,10 @@
  !! READ FIRST !!
  1. In the form choose Adapter = "Online model API (Groq, Gemini, OpenRouter...)"
     (that is "openai_compatible" below). The "Service" dropdown fills the
-    API URL and API key name for you - then type the Model.
- 2. Get the free key for a service (links in section A) and put it in the
-    .env file, e.g.   GROQ_API_KEY=gsk_xxxx    then restart the backend.
-    Never type the key itself into the form, chat or GitHub.
+    API URL for you - then type the Model and paste the API key.
+ 2. Get the free key for a service (links in section A) and paste it in the
+    form's "API key" box. No .env file or code needed. The key is never
+    shown again on any page (use free keys only).
  3. Task: online models have NO task box - they can do every task, so you
     can add them to any benchmark after registering.
  4. $ / 1k tokens = 0 for all (free). So in results use "Best quality"
@@ -57,7 +57,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... llama-3.1-8b-instant
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small, very fast Llama model.
@@ -69,7 +69,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... llama-3.3-70b-versatile
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama model, strong quality.
@@ -81,7 +81,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... meta-llama/llama-4-scout-17b-16e-instruct
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Newer mixture-of-experts Llama.
@@ -93,7 +93,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... openai/gpt-oss-120b
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI's large open-weight model.
@@ -105,7 +105,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... openai/gpt-oss-20b
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI's small open-weight model.
@@ -117,7 +117,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... qwen/qwen3-32b
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Alibaba's mid-size model.
@@ -129,7 +129,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.groq.com/openai/v1
   Model .................... moonshotai/kimi-k2-instruct
-  API key name ............. GROQ_API_KEY
+  API key .................. paste your GROQ_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Very large mixture-of-experts model.
@@ -145,7 +145,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
   Model .................... COPY the newest Flash model id from AI Studio
-  API key name ............. GEMINI_API_KEY
+  API key .................. paste your GEMINI_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's fast Gemini model.
@@ -157,7 +157,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
   Model .................... COPY the newest Flash-Lite model id from AI Studio
-  API key name ............. GEMINI_API_KEY
+  API key .................. paste your GEMINI_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's fastest, cheapest Gemini.
@@ -169,7 +169,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
   Model .................... COPY the newest Gemma model id from AI Studio
-  API key name ............. GEMINI_API_KEY
+  API key .................. paste your GEMINI_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's open model.
@@ -185,7 +185,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... openai/gpt-oss-120b:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Same model as on Groq, different service.
@@ -197,7 +197,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... openai/gpt-oss-20b:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small OpenAI open model.
@@ -209,7 +209,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... deepseek/deepseek-r1:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Reasoning model, slower but careful.
@@ -221,7 +221,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... deepseek/deepseek-chat-v3-0324:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. DeepSeek's general chat model.
@@ -233,7 +233,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... meta-llama/llama-3.3-70b-instruct:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama, free on OpenRouter.
@@ -245,7 +245,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... google/gemma-3-27b-it:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's open model, 27B.
@@ -257,7 +257,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... mistralai/mistral-small-3.1-24b-instruct:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Mistral's small model.
@@ -269,7 +269,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... qwen/qwen3-235b-a22b:free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Alibaba's largest Qwen 3.
@@ -281,7 +281,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://openrouter.ai/api/v1
   Model .................... openrouter/free
-  API key name ............. OPENROUTER_API_KEY
+  API key .................. paste your OPENROUTER_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Picks any free model each time (results vary).
@@ -297,7 +297,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cerebras.ai/v1
   Model .................... llama3.1-8b
-  API key name ............. CEREBRAS_API_KEY
+  API key .................. paste your CEREBRAS_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small Llama on very fast hardware.
@@ -309,7 +309,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cerebras.ai/v1
   Model .................... llama-3.3-70b
-  API key name ............. CEREBRAS_API_KEY
+  API key .................. paste your CEREBRAS_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama on very fast hardware.
@@ -321,7 +321,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cerebras.ai/v1
   Model .................... gpt-oss-120b
-  API key name ............. CEREBRAS_API_KEY
+  API key .................. paste your CEREBRAS_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI open model on Cerebras.
@@ -333,7 +333,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cerebras.ai/v1
   Model .................... qwen-3-32b
-  API key name ............. CEREBRAS_API_KEY
+  API key .................. paste your CEREBRAS_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Qwen 3 on Cerebras.
@@ -349,7 +349,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.sambanova.ai/v1
   Model .................... Meta-Llama-3.3-70B-Instruct
-  API key name ............. SAMBANOVA_API_KEY
+  API key .................. paste your SAMBANOVA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama on SambaNova.
@@ -361,7 +361,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.sambanova.ai/v1
   Model .................... DeepSeek-V3-0324
-  API key name ............. SAMBANOVA_API_KEY
+  API key .................. paste your SAMBANOVA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. DeepSeek chat model on SambaNova.
@@ -373,7 +373,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.sambanova.ai/v1
   Model .................... DeepSeek-R1
-  API key name ............. SAMBANOVA_API_KEY
+  API key .................. paste your SAMBANOVA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Reasoning model on SambaNova.
@@ -385,7 +385,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.sambanova.ai/v1
   Model .................... gpt-oss-120b
-  API key name ............. SAMBANOVA_API_KEY
+  API key .................. paste your SAMBANOVA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI open model on SambaNova.
@@ -397,7 +397,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.sambanova.ai/v1
   Model .................... Qwen3-32B
-  API key name ............. SAMBANOVA_API_KEY
+  API key .................. paste your SAMBANOVA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Qwen 3 on SambaNova.
@@ -413,7 +413,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... meta/llama-3.3-70b-instruct
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama on NVIDIA.
@@ -425,7 +425,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... nvidia/llama-3.3-nemotron-super-49b-v1
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. NVIDIA's tuned Llama model.
@@ -437,7 +437,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... deepseek-ai/deepseek-r1
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Reasoning model on NVIDIA.
@@ -449,7 +449,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... google/gemma-3-27b-it
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's open model on NVIDIA.
@@ -461,7 +461,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... microsoft/phi-4-mini-instruct
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Microsoft's tiny, fast model.
@@ -473,7 +473,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... mistralai/mistral-small-24b-instruct
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Mistral's small model on NVIDIA.
@@ -485,7 +485,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://integrate.api.nvidia.com/v1
   Model .................... openai/gpt-oss-120b
-  API key name ............. NVIDIA_API_KEY
+  API key .................. paste your NVIDIA_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI open model on NVIDIA.
@@ -501,7 +501,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/meta/llama-3.1-8b-instruct
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small Llama on Cloudflare.
@@ -513,7 +513,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/meta/llama-3.3-70b-instruct-fp8-fast
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large Llama on Cloudflare.
@@ -525,7 +525,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/mistral/mistral-7b-instruct-v0.1
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small, older Mistral model.
@@ -537,7 +537,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/google/gemma-3-12b-it
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Google's open model, 12B.
@@ -549,7 +549,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/qwen/qwq-32b
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Alibaba's reasoning model.
@@ -561,7 +561,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/deepseek-ai/deepseek-r1-distill-qwen-32b
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Smaller copy of DeepSeek R1.
@@ -573,7 +573,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
   Model .................... @cf/openai/gpt-oss-120b
-  API key name ............. CLOUDFLARE_API_TOKEN
+  API key .................. paste your CLOUDFLARE_API_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. OpenAI open model on Cloudflare.
@@ -589,7 +589,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://router.huggingface.co/v1
   Model .................... meta-llama/Llama-3.1-8B-Instruct
-  API key name ............. HF_TOKEN
+  API key .................. paste your HF_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Small Llama via Hugging Face.
@@ -601,7 +601,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://router.huggingface.co/v1
   Model .................... Qwen/Qwen2.5-72B-Instruct
-  API key name ............. HF_TOKEN
+  API key .................. paste your HF_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Large older Qwen model.
@@ -613,7 +613,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://router.huggingface.co/v1
   Model .................... deepseek-ai/DeepSeek-V3
-  API key name ............. HF_TOKEN
+  API key .................. paste your HF_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. DeepSeek chat via Hugging Face.
@@ -625,7 +625,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://router.huggingface.co/v1
   Model .................... google/gemma-2-9b-it
-  API key name ............. HF_TOKEN
+  API key .................. paste your HF_TOKEN here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Older small Google open model.
@@ -641,7 +641,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.mistral.ai/v1
   Model .................... mistral-small-latest
-  API key name ............. MISTRAL_API_KEY
+  API key .................. paste your MISTRAL_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Mistral's small model (official API).
@@ -653,7 +653,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.mistral.ai/v1
   Model .................... mistral-large-latest
-  API key name ............. MISTRAL_API_KEY
+  API key .................. paste your MISTRAL_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Mistral's biggest model.
@@ -665,7 +665,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.mistral.ai/v1
   Model .................... open-mistral-nemo
-  API key name ............. MISTRAL_API_KEY
+  API key .................. paste your MISTRAL_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. 12B open model.
@@ -677,7 +677,7 @@
   Adapter .................. openai_compatible
   API URL .................. https://api.mistral.ai/v1
   Model .................... codestral-latest
-  API key name ............. MISTRAL_API_KEY
+  API key .................. paste your MISTRAL_API_KEY here (from the service's website)
   $ / 1k input tokens ...... 0
   $ / 1k output tokens ..... 0
   Description .............. Mistral's coding model (good for SQL task).

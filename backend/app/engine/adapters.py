@@ -188,7 +188,8 @@ class LLMAdapter(BaseAdapter):
 # Any OpenAI-compatible chat API: Groq, Google AI Studio, OpenRouter, Cerebras ...
 #   endpoint_url = base URL, e.g. https://api.groq.com/openai/v1
 #   model_name   = the provider's model id, e.g. llama-3.1-8b-instant
-#   config.api_key_env = NAME of the .env variable holding the key (never the key itself)
+#   config.api_key     = the key typed in the Register form (never returned by the API), or
+#   config.api_key_env = NAME of the .env variable holding the key
 # ---------------------------------------------------------------------------
 KEY_NAME = re.compile(r"^[A-Z][A-Z0-9_]{1,60}_(API_KEY|KEY|TOKEN|API_TOKEN)$")
 
@@ -204,7 +205,7 @@ class OpenAICompatibleAdapter(BaseAdapter):
         key_name = self.config.get("api_key_env") or ""
         if not valid_key_name(key_name):
             return AgentOutput("error", None, 0, estimate_tokens(prompt), 0, f"Invalid API key name {key_name!r}")
-        key = os.getenv(key_name) if key_name else None
+        key = self.config.get("api_key") or (os.getenv(key_name) if key_name else None)
         if key_name and not key:
             return AgentOutput("error", None, 0, estimate_tokens(prompt), 0,
                                f"{key_name} is not set in .env (restart the backend after adding it)")
