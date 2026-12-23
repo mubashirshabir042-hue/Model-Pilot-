@@ -213,14 +213,30 @@ class OpenAICompatibleAdapter(BaseAdapter):
         if not url.endswith("/chat/completions"):
             url += "/chat/completions"
         headers = {"Authorization": f"Bearer {key}"} if key else {}
-        body = {"model": self.version["model_name"],
+        body = {"model": (self.version["model_name"] or "").strip(),
                 "messages": [{"role": "system", "content": self.kit.system},
                              {"role": "user", "content": prompt}],
                 "max_tokens": int(self.config.get("max_tokens", 1500)),
                 "temperature": float(self.config.get("temperature", 0.3))}
         start = time.perf_counter()
         try:
-            r = httpx.post(url, json=body, headers=headers, timeout=self.timeout_seconds)
+            try:
+                r = httpx.post(url, json=body, headers=headers, timeout=self.timeout_seconds)
+            except (httpx.ConnectError, httpx.RemoteProtocolError):
+                time.sleep(1)  # dropped connection (e.g. SSL EOF): retry once
+                start = time.perf_counter()
+                r = httpx.post(url, json=body, headers=headers, timeout=self.timeout_seconds)
+            # free plans often answer "busy" (429/5xx) for a moment: wait and try up to twice more
+            for wait in (5, 15):
+                if r.status_code not in (429, 500, 502, 503, 504):
+                    break
+                try:
+                    wait = min(int(float(r.headers.get("retry-after", wait))), 30)
+                except ValueError:
+                    pass
+                time.sleep(wait)
+                start = time.perf_counter()
+                r = httpx.post(url, json=body, headers=headers, timeout=self.timeout_seconds)
             latency = int((time.perf_counter() - start) * 1000)
         except httpx.TimeoutException:
             return AgentOutput("timeout", None, self.timeout_seconds * 1000, estimate_tokens(prompt), 0,
@@ -239,8 +255,8 @@ class OpenAICompatibleAdapter(BaseAdapter):
             usage = data.get("usage") or {}
         except (ValueError, KeyError, IndexError, TypeError):
             return AgentOutput("error", None, latency, estimate_tokens(prompt), 0, "Unexpected reply format")
-        # reasoning models may wrap their thinking in <think>...</think>; score only the answer
-        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+        # reasoning models wrap their thinking in <think>/<thought>/<thinking> tags; score only the answer
+        text = re.sub(r"<(think|thought|thinking)>.*?</\1>", "", text, flags=re.S | re.I).strip()
         in_tok = int(usage.get("prompt_tokens") or estimate_tokens(prompt))
         out_tok = int(usage.get("completion_tokens") or estimate_tokens(text))
         status = "success" if text else "failed"

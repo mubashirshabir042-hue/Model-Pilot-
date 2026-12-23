@@ -37,6 +37,7 @@ def test_reports_missing_key_and_http_errors(monkeypatch):
     out = OpenAICompatibleAdapter(VERSION, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
     assert out.status == "error" and "not set" in out.error
     monkeypatch.setenv("DEMO_API_KEY", "secret")
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: None)
     monkeypatch.setattr(adapters.httpx, "post", fake_post(status=429))
     out = OpenAICompatibleAdapter(VERSION, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
     assert out.status == "error" and "rate limited" in out.error
@@ -44,9 +45,10 @@ def test_reports_missing_key_and_http_errors(monkeypatch):
 
 def test_strips_reasoning_and_blocks_unsafe_key_names(monkeypatch):
     monkeypatch.setenv("DEMO_API_KEY", "secret")
-    monkeypatch.setattr(adapters.httpx, "post", fake_post(content="<think>hmm</think>Hello there."))
-    out = OpenAICompatibleAdapter(VERSION, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
-    assert out.text == "Hello there."
+    for wrapped in ("<think>hmm</think>Hello there.", "<thought>The user wants</thought>\nHello there."):
+        monkeypatch.setattr(adapters.httpx, "post", fake_post(content=wrapped))
+        out = OpenAICompatibleAdapter(VERSION, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
+        assert out.text == "Hello there."
     assert valid_key_name("GROQ_API_KEY") and valid_key_name("HF_TOKEN") and valid_key_name("")
     for bad in ("DATABASE_URL", "PATH", "groq_api_key"):
         assert not valid_key_name(bad)
@@ -67,3 +69,33 @@ def test_key_typed_in_form_is_stored_in_config_and_used(monkeypatch):
     version = {**VERSION, "config": v.config}
     out = OpenAICompatibleAdapter(version, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
     assert out.status == "success" and seen["headers"]["Authorization"] == "Bearer gsk_formkey123"
+
+
+def test_retries_once_after_a_dropped_connection(monkeypatch):
+    calls = []
+    ok = fake_post()
+    def flaky(url, json, headers, timeout):
+        calls.append(1)
+        if len(calls) == 1:
+            raise httpx.ConnectError("SSL: UNEXPECTED_EOF_WHILE_READING")
+        return ok(url, json, headers, timeout)
+    monkeypatch.setenv("DEMO_API_KEY", "secret")
+    monkeypatch.setattr(adapters.httpx, "post", flaky)
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: None)
+    out = OpenAICompatibleAdapter({**VERSION, "model_name": " demo-model "}, 10,
+                                  kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
+    assert out.status == "success" and len(calls) == 2
+
+
+def test_waits_and_retries_when_rate_limited(monkeypatch):
+    calls = []
+    ok = fake_post()
+    busy = fake_post(status=429)
+    def sometimes_busy(url, json, headers, timeout):
+        calls.append(1)
+        return busy(url, json, headers, timeout) if len(calls) == 1 else ok(url, json, headers, timeout)
+    monkeypatch.setenv("DEMO_API_KEY", "secret")
+    monkeypatch.setattr(adapters.httpx, "post", sometimes_busy)
+    monkeypatch.setattr(adapters.time, "sleep", lambda s: None)
+    out = OpenAICompatibleAdapter(VERSION, 10, kit_for("Support Reply")).generate(PAYLOAD, {"case_number": 1})
+    assert out.status == "success" and len(calls) == 2

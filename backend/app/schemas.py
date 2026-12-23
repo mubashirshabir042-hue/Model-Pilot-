@@ -42,6 +42,8 @@ class VersionIn(BaseModel):
             raise ValueError("http agents need an endpoint_url")
         if self.adapter_type == "llm" and not self.model_name:
             raise ValueError("llm agents need a model_name")
+        if self.model_name:
+            self.model_name = self.model_name.strip()
         if self.adapter_type == "openai_compatible":
             from .engine.adapters import valid_key_name
             if not self.endpoint_url or not self.model_name:

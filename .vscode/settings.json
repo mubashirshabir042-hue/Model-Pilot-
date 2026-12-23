@@ -1,0 +1,8 @@
+{
+  // The .sql files in this project are PostgreSQL. The installed MSSQL (SQL Server)
+  // extension checks them as T-SQL and marks valid PostgreSQL as errors, so its
+  // error checking is turned off for this folder only.
+  "mssql.intelliSense.enableErrorChecking": false,
+  "mssql.intelliSense.enableSuggestions": false,
+  "mssql.intelliSense.enableQuickInfo": false
+}
