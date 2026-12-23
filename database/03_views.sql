@@ -14,8 +14,8 @@ SELECT av.version_id,
        a.provider,
        av.version_label,
        a.name || ' ' || av.version_label AS display_name,
-       t.task_id,
-       t.name                          AS task_name,
+       a.task_id,                                   -- NULL = general-purpose
+       COALESCE(t.name, 'Any task')::VARCHAR(100) AS task_name,
        av.adapter_type,
        av.model_name,
        av.cost_per_1k_input_tokens,
@@ -24,7 +24,7 @@ SELECT av.version_id,
        av.released_at
 FROM agent_versions av
 JOIN agents a ON a.agent_id = av.agent_id
-JOIN tasks  t ON t.task_id  = a.task_id;
+LEFT JOIN tasks t ON t.task_id = a.task_id;
 
 -- ---------------------------------------------------------------------
 -- V2. Weighted quality of every result on a 0–10 scale.

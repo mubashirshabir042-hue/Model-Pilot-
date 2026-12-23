@@ -46,11 +46,13 @@ CREATE TABLE tasks (
 );
 
 -- ---------------------------------------------------------------------
--- 4. AGENTS : registered AI agents, each built for one task category
+-- 4. AGENTS : registered AI agents. A specialised agent is built for one task
+--    category; task_id NULL = a general-purpose agent (e.g. an online LLM)
+--    that may join benchmarks of ANY task.
 -- ---------------------------------------------------------------------
 CREATE TABLE agents (
     agent_id    INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-    task_id     INT NOT NULL REFERENCES tasks(task_id) ON DELETE RESTRICT,
+    task_id     INT REFERENCES tasks(task_id) ON DELETE RESTRICT,   -- NULL = any task
     created_by  INT NOT NULL REFERENCES users(user_id) ON DELETE RESTRICT,
     name        VARCHAR(100) NOT NULL,
     provider    VARCHAR(100) NOT NULL,
@@ -58,6 +60,8 @@ CREATE TABLE agents (
     created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT uq_agent_task_name UNIQUE (task_id, name)
 );
+-- UNIQUE treats NULLs as different, so general-purpose agent names need their own rule
+CREATE UNIQUE INDEX uq_agent_general_name ON agents(name) WHERE task_id IS NULL;
 
 -- ---------------------------------------------------------------------
 -- 5. AGENT_VERSIONS : versions + configuration of each agent
@@ -67,7 +71,7 @@ CREATE TABLE agent_versions (
     agent_id                  INT NOT NULL REFERENCES agents(agent_id) ON DELETE CASCADE,
     version_label             VARCHAR(30) NOT NULL,
     adapter_type              VARCHAR(20) NOT NULL
-                              CHECK (adapter_type IN ('simulated', 'recorded', 'http', 'llm')),
+                              CHECK (adapter_type IN ('simulated', 'recorded', 'http', 'llm', 'openai_compatible')),
     endpoint_url              VARCHAR(255),
     model_name                VARCHAR(100),
     config                    JSONB NOT NULL DEFAULT '{}'::jsonb,
@@ -79,7 +83,10 @@ CREATE TABLE agent_versions (
     -- an http agent must say where it lives
     CONSTRAINT ck_http_has_endpoint CHECK (adapter_type <> 'http' OR endpoint_url IS NOT NULL),
     -- an llm agent must name its model
-    CONSTRAINT ck_llm_has_model     CHECK (adapter_type <> 'llm'  OR model_name   IS NOT NULL)
+    CONSTRAINT ck_llm_has_model     CHECK (adapter_type <> 'llm'  OR model_name   IS NOT NULL),
+    -- an OpenAI-compatible API (Groq, Gemini, OpenRouter ...) needs both its URL and a model name
+    CONSTRAINT ck_openai_has_url_model CHECK (adapter_type <> 'openai_compatible'
+                                              OR (endpoint_url IS NOT NULL AND model_name IS NOT NULL))
 );
 
 -- ---------------------------------------------------------------------

@@ -45,7 +45,7 @@ price at run time. Prices can change later; the cost actually incurred must not.
 | `http` agents need an endpoint, `llm` agents need a model | `CHECK` |
 | Failed results must carry an error message; human scores must name the reviewer | `CHECK` |
 | Run timestamps ordered; finished runs have `finished_at` | `CHECK` + trigger `run_finish_stamp` |
-| Only versions of the benchmark's task can participate | trigger `participant_task_match` |
+| Only versions of the benchmark's task (or general-purpose agents with no task) can participate | trigger `participant_task_match` |
 | A result's test case belongs to the run's benchmark, and its version participates | trigger `result_consistency` |
 | Results only while a run is `running` | trigger `result_run_open` |
 | Score inside the criterion's scale; criterion of the same benchmark | trigger `score_valid` |

@@ -29,11 +29,11 @@ def get_benchmark(benchmark_id: int):
         """SELECT c.*, bp.added_at FROM benchmark_participants bp
              JOIN v_agent_catalog c ON c.version_id = bp.version_id
             WHERE bp.benchmark_id = %s ORDER BY c.display_name""", (benchmark_id,))
-    # versions of the same task that could still join
+    # versions of the same task (or general-purpose ones) that could still join
     b["eligible_versions"] = fetch_all(
         """SELECT c.version_id, c.display_name, c.adapter_type, c.is_active
              FROM v_agent_catalog c
-             JOIN benchmarks bm ON bm.task_id = c.task_id AND bm.benchmark_id = %s
+             JOIN benchmarks bm ON (bm.task_id = c.task_id OR c.task_id IS NULL) AND bm.benchmark_id = %s
             WHERE c.version_id NOT IN (SELECT version_id FROM benchmark_participants WHERE benchmark_id = %s)
             ORDER BY c.display_name""", (benchmark_id, benchmark_id))
     b["runs"] = fetch_all("SELECT * FROM v_run_history WHERE benchmark_id = %s ORDER BY run_id DESC",

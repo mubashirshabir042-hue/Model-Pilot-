@@ -10,10 +10,15 @@ so agents of any task category are tested the same way.
 * RecordedAdapter   - replays outputs saved in config["recorded_outputs"].
 * HttpAdapter       - POSTs the input to an agent the team hosts.
 * LLMAdapter        - calls a real Claude model through the Anthropic SDK.
+* OpenAICompatibleAdapter - calls any OpenAI-style chat API (Groq, Google Gemini,
+                      OpenRouter, Cerebras, NVIDIA ...) given its URL, model name and the
+                      NAME of the .env variable that holds the key.
 """
 from __future__ import annotations
 
 import hashlib
+import os
+import re
 import random
 import time
 from dataclasses import dataclass
@@ -179,11 +184,74 @@ class LLMAdapter(BaseAdapter):
                            None if text else "Empty output")
 
 
+# ---------------------------------------------------------------------------
+# Any OpenAI-compatible chat API: Groq, Google AI Studio, OpenRouter, Cerebras ...
+#   endpoint_url = base URL, e.g. https://api.groq.com/openai/v1
+#   model_name   = the provider's model id, e.g. llama-3.1-8b-instant
+#   config.api_key_env = NAME of the .env variable holding the key (never the key itself)
+# ---------------------------------------------------------------------------
+KEY_NAME = re.compile(r"^[A-Z][A-Z0-9_]{1,60}_(API_KEY|KEY|TOKEN|API_TOKEN)$")
+
+
+def valid_key_name(name: str | None) -> bool:
+    """Only names like GROQ_API_KEY are allowed, so a version can never read DATABASE_URL etc."""
+    return not name or bool(KEY_NAME.match(name))
+
+
+class OpenAICompatibleAdapter(BaseAdapter):
+    def generate(self, payload, meta):
+        prompt = self.prompt(payload)
+        key_name = self.config.get("api_key_env") or ""
+        if not valid_key_name(key_name):
+            return AgentOutput("error", None, 0, estimate_tokens(prompt), 0, f"Invalid API key name {key_name!r}")
+        key = os.getenv(key_name) if key_name else None
+        if key_name and not key:
+            return AgentOutput("error", None, 0, estimate_tokens(prompt), 0,
+                               f"{key_name} is not set in .env (restart the backend after adding it)")
+        url = self.version["endpoint_url"].rstrip("/")
+        if not url.endswith("/chat/completions"):
+            url += "/chat/completions"
+        headers = {"Authorization": f"Bearer {key}"} if key else {}
+        body = {"model": self.version["model_name"],
+                "messages": [{"role": "system", "content": self.kit.system},
+                             {"role": "user", "content": prompt}],
+                "max_tokens": int(self.config.get("max_tokens", 1500)),
+                "temperature": float(self.config.get("temperature", 0.3))}
+        start = time.perf_counter()
+        try:
+            r = httpx.post(url, json=body, headers=headers, timeout=self.timeout_seconds)
+            latency = int((time.perf_counter() - start) * 1000)
+        except httpx.TimeoutException:
+            return AgentOutput("timeout", None, self.timeout_seconds * 1000, estimate_tokens(prompt), 0,
+                               f"No response within {self.timeout_seconds}s")
+        except httpx.HTTPError as exc:
+            return AgentOutput("error", None, int((time.perf_counter() - start) * 1000),
+                               estimate_tokens(prompt), 0, f"Could not reach the API: {exc}"[:300])
+        if r.status_code != 200:
+            hint = {401: "API key rejected", 403: "access denied", 404: "wrong URL or model name",
+                    429: "rate limited (free-plan limit reached)"}.get(r.status_code, "API error")
+            return AgentOutput("error", None, latency, estimate_tokens(prompt), 0,
+                               f"HTTP {r.status_code}: {hint}. {r.text[:160]}")
+        try:
+            data = r.json()
+            text = (data["choices"][0]["message"].get("content") or "").strip()
+            usage = data.get("usage") or {}
+        except (ValueError, KeyError, IndexError, TypeError):
+            return AgentOutput("error", None, latency, estimate_tokens(prompt), 0, "Unexpected reply format")
+        # reasoning models may wrap their thinking in <think>...</think>; score only the answer
+        text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
+        in_tok = int(usage.get("prompt_tokens") or estimate_tokens(prompt))
+        out_tok = int(usage.get("completion_tokens") or estimate_tokens(text))
+        status = "success" if text else "failed"
+        return AgentOutput(status, text or None, latency, in_tok, out_tok, None if text else "Empty output")
+
+
 ADAPTERS = {
     "simulated": SimulatedAdapter,
     "recorded": RecordedAdapter,
     "http": HttpAdapter,
     "llm": LLMAdapter,
+    "openai_compatible": OpenAICompatibleAdapter,
 }
 
 

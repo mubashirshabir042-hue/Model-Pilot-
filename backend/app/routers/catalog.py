@@ -214,10 +214,11 @@ def recent_activity(limit: int = 8) -> list[dict]:
                JOIN users u ON u.user_id = qs.scorer_user_id
               WHERE qs.scored_by = 'human'
              UNION ALL
-             SELECT 'agent', a.created_at, u.full_name, 'Registered agent ' || a.name, '/agents', t.name
+             SELECT 'agent', a.created_at, u.full_name, 'Registered agent ' || a.name, '/agents',
+                    COALESCE(t.name, 'Any task')
                FROM agents a
                JOIN users u ON u.user_id = a.created_by
-               JOIN tasks t ON t.task_id = a.task_id
+               LEFT JOIN tasks t ON t.task_id = a.task_id
            ) events
            ORDER BY at DESC
            LIMIT %s""", (limit,))

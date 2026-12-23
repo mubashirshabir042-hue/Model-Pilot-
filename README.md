@@ -83,7 +83,7 @@ receives, the scoring rule for each criterion name, the simulated demo agent, an
 | *any new task* | any JSON object (optional `max_words`) | Relevance, Clarity/Readability, Conciseness, Professional Tone (generic kit) |
 
 A task added from the UI works at once with the generic kit. Criteria with other names are scored by a
-human reviewer. A version can only join a benchmark of its own task (trigger `participant_task_match`).
+human reviewer. A version can only join a benchmark of its own task (trigger `participant_task_match`), unless its agent has no task (`agents.task_id` NULL): such general-purpose agents, e.g. online models, can join any benchmark.
 
 ## 5. Agents
 
@@ -93,6 +93,7 @@ human reviewer. A version can only join a benchmark of its own task (trigger `pa
 | `recorded` | Replays manually entered outputs (`config.recorded_outputs`). |
 | `http` | An agent your team hosts: `POST {prompt, input}` → `{output}`. |
 | `llm` | A real Claude model via the Anthropic SDK (default `claude-opus-5-5`). One per task: **LiveLLM Mailer**, **LiveLLM Summarizer**, **LiveLLM Support**. Add `ANTHROPIC_API_KEY` to `.env` and rerun `setup_db.py` (or activate one and add it to a benchmark). **Real calls cost money.** |
+| `openai_compatible` | Any OpenAI-style online API (Groq, Google AI Studio/Gemini, OpenRouter, Cerebras, SambaNova, NVIDIA, Hugging Face, Mistral). In the form pick **Online model API**, choose a service, type the model id. The key goes in `.env` (e.g. `GROQ_API_KEY=...`); the version stores only the key's *name* (`config.api_key_env`, must end in `_API_KEY`, `_KEY` or `_TOKEN`). Many services have free plans; see `docs/register_agent_values.txt`. |
 
 Every agent in a benchmark receives the identical prompt from its task kit. Scores come from transparent rules
 (`engine/scorer.py`, `engine/task_kits.py`) and can be overridden by a human. Agent and company names in the seed data are fictional.

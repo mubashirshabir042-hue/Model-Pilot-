@@ -12,7 +12,7 @@ erDiagram
     USERS ||--o{ COMPARISONS : requests
     USERS |o--o{ QUALITY_SCORES : "reviews (human)"
 
-    TASKS ||--o{ AGENTS : "category of"
+    TASKS |o--o{ AGENTS : "category of"
     TASKS ||--o{ BENCHMARKS : "category of"
 
     PROJECTS ||--o{ BENCHMARKS : contains
@@ -58,7 +58,7 @@ erDiagram
     }
     AGENTS {
         int agent_id PK
-        int task_id FK
+        int task_id FK "NULL = any task"
         int created_by FK
         varchar name "UK(task_id,name)"
         varchar provider
@@ -164,9 +164,9 @@ erDiagram
 | Relationship | Cardinality | Enforced by |
 |---|---|---|
 | User owns Projects | 1 : N | `projects.owner_id` FK |
-| Task categorizes Agents / Benchmarks | 1 : N | FKs `agents.task_id`, `benchmarks.task_id` |
+| Task categorizes Agents / Benchmarks | 1 : N | FKs `agents.task_id` (optional: NULL = general-purpose agent that may join any task's benchmark), `benchmarks.task_id` |
 | Agent has Versions | 1 : N (at least 1 in practice) | `agent_versions.agent_id` FK, ON DELETE CASCADE |
-| Benchmark ↔ Agent Version | M : N | junction `benchmark_participants` (composite PK) + trigger: same task only |
+| Benchmark ↔ Agent Version | M : N | junction `benchmark_participants` (composite PK) + trigger: same task only (general-purpose agents may join any) |
 | Benchmark has Test Cases / Criteria / Runs | 1 : N | FKs, ON DELETE CASCADE |
 | Run × Version × Test case × Attempt → Result | exactly one | `UNIQUE (run_id, version_id, test_case_id, attempt_no)` |
 | Result × Criterion → Score | at most one | `UNIQUE (result_id, criterion_id)` |

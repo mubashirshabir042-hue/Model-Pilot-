@@ -5,7 +5,8 @@
 SET search_path TO modelpilot, public;
 
 -- ---------------------------------------------------------------------
--- R1. A version may only join a benchmark of the SAME task category.
+-- R1. A version may only join a benchmark of the SAME task category
+--     (a general-purpose agent, task_id NULL, may join any benchmark).
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION trg_participant_task_match() RETURNS trigger AS $$
 DECLARE
@@ -18,7 +19,7 @@ BEGIN
 
     SELECT task_id INTO v_bench_task FROM benchmarks WHERE benchmark_id = NEW.benchmark_id;
 
-    IF v_agent_task IS DISTINCT FROM v_bench_task THEN
+    IF v_agent_task IS NOT NULL AND v_agent_task <> v_bench_task THEN
         RAISE EXCEPTION 'Agent version % (task %) cannot join benchmark % (task %)',
             NEW.version_id, v_agent_task, NEW.benchmark_id, v_bench_task
             USING ERRCODE = 'check_violation';

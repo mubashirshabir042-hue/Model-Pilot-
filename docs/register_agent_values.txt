@@ -1,0 +1,749 @@
+==========================================================================
+  REGISTER A NEW AGENT - VALUES FOR EVERY FREE ONLINE MODEL
+  Copy each block into:  Agents page -> "Register a new agent" form
+  Nothing to install. Made 23 Dec 2026.
+==========================================================================
+
+ !! READ FIRST !!
+ 1. In the form choose Adapter = "Online model API (Groq, Gemini, OpenRouter...)"
+    (that is "openai_compatible" below). The "Service" dropdown fills the
+    API URL and API key name for you - then type the Model.
+ 2. Get the free key for a service (links in section A) and put it in the
+    .env file, e.g.   GROQ_API_KEY=gsk_xxxx    then restart the backend.
+    Never type the key itself into the form, chat or GitHub.
+ 3. Task: online models have NO task box - they can do every task, so you
+    can add them to any benchmark after registering.
+ 4. $ / 1k tokens = 0 for all (free). So in results use "Best quality"
+    or "Fastest", not "Cheapest".
+ 5. Model ids change often - check the id on the service's model page
+    before you save. Ids marked COPY must be copied from that page.
+ 6. After registering: Benchmarks -> open a benchmark of the same task ->
+    add the new versions -> Run benchmark -> Results.
+
+==========================================================================
+ A. THE 9 FREE SERVICES (one key each)
+==========================================================================
+ Groq                   key: GROQ_API_KEY           get it: https://console.groq.com/keys
+                        limit: free, ~30 requests/min
+ Google AI Studio       key: GEMINI_API_KEY         get it: https://aistudio.google.com
+                        limit: free Flash models, limits shown in AI Studio
+ OpenRouter             key: OPENROUTER_API_KEY     get it: https://openrouter.ai/keys
+                        limit: free :free models, ~50 requests/day
+ Cerebras               key: CEREBRAS_API_KEY       get it: https://cloud.cerebras.ai
+                        limit: free daily token limit
+ SambaNova              key: SAMBANOVA_API_KEY      get it: https://cloud.sambanova.ai
+                        limit: free, ~20 requests/min
+ NVIDIA NIM             key: NVIDIA_API_KEY         get it: https://build.nvidia.com
+                        limit: free for testing
+ Cloudflare Workers AI  key: CLOUDFLARE_API_TOKEN   get it: https://dash.cloudflare.com
+                        limit: free 10,000 neurons/day
+ Hugging Face           key: HF_TOKEN               get it: https://huggingface.co/settings/tokens
+                        limit: small free monthly credit
+ Mistral AI             key: MISTRAL_API_KEY        get it: https://console.mistral.ai
+                        limit: free plan NOT certain in 2026
+
+==========================================================================
+ B. ALL 50 MODELS - FORM VALUES
+==========================================================================
+
+##########################################################################
+#  GROQ   (free, ~30 requests/min)
+##########################################################################
+
+--- 1. Llama 3.1 8B ------------------------------------------------
+  Name ..................... Llama 3.1 8B
+  Provider ................. Meta (via Groq)
+  Version .................. 3.1-8B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... llama-3.1-8b-instant
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small, very fast Llama model.
+
+--- 2. Llama 3.3 70B -----------------------------------------------
+  Name ..................... Llama 3.3 70B
+  Provider ................. Meta (via Groq)
+  Version .................. 3.3-70B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... llama-3.3-70b-versatile
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama model, strong quality.
+
+--- 3. Llama 4 Scout -----------------------------------------------
+  Name ..................... Llama 4 Scout
+  Provider ................. Meta (via Groq)
+  Version .................. 4-Scout
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... meta-llama/llama-4-scout-17b-16e-instruct
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Newer mixture-of-experts Llama.
+
+--- 4. GPT-OSS 120B ------------------------------------------------
+  Name ..................... GPT-OSS 120B
+  Provider ................. OpenAI (via Groq)
+  Version .................. 120B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... openai/gpt-oss-120b
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI's large open-weight model.
+
+--- 5. GPT-OSS 20B -------------------------------------------------
+  Name ..................... GPT-OSS 20B
+  Provider ................. OpenAI (via Groq)
+  Version .................. 20B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... openai/gpt-oss-20b
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI's small open-weight model.
+
+--- 6. Qwen 3 32B --------------------------------------------------
+  Name ..................... Qwen 3 32B
+  Provider ................. Alibaba (via Groq)
+  Version .................. 3-32B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... qwen/qwen3-32b
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Alibaba's mid-size model.
+
+--- 7. Kimi K2 -----------------------------------------------------
+  Name ..................... Kimi K2
+  Provider ................. Moonshot AI (via Groq)
+  Version .................. K2
+  Adapter .................. openai_compatible
+  API URL .................. https://api.groq.com/openai/v1
+  Model .................... moonshotai/kimi-k2-instruct
+  API key name ............. GROQ_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Very large mixture-of-experts model.
+
+##########################################################################
+#  GOOGLE AI STUDIO   (free Flash models, limits shown in AI Studio)
+##########################################################################
+
+--- 8. Gemini Flash ------------------------------------------------
+  Name ..................... Gemini Flash
+  Provider ................. Google (via Google AI Studio)
+  Version .................. Flash
+  Adapter .................. openai_compatible
+  API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
+  Model .................... COPY the newest Flash model id from AI Studio
+  API key name ............. GEMINI_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's fast Gemini model.
+
+--- 9. Gemini Flash-Lite -------------------------------------------
+  Name ..................... Gemini Flash-Lite
+  Provider ................. Google (via Google AI Studio)
+  Version .................. Flash-Lite
+  Adapter .................. openai_compatible
+  API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
+  Model .................... COPY the newest Flash-Lite model id from AI Studio
+  API key name ............. GEMINI_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's fastest, cheapest Gemini.
+
+--- 10. Gemma -------------------------------------------------------
+  Name ..................... Gemma
+  Provider ................. Google (via Google AI Studio)
+  Version .................. Gemma
+  Adapter .................. openai_compatible
+  API URL .................. https://generativelanguage.googleapis.com/v1beta/openai/
+  Model .................... COPY the newest Gemma model id from AI Studio
+  API key name ............. GEMINI_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's open model.
+
+##########################################################################
+#  OPENROUTER   (free :free models, ~50 requests/day)
+##########################################################################
+
+--- 11. GPT-OSS 120B (OpenRouter) -----------------------------------
+  Name ..................... GPT-OSS 120B (OpenRouter)
+  Provider ................. OpenAI (via OpenRouter)
+  Version .................. 120B-free
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... openai/gpt-oss-120b:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Same model as on Groq, different service.
+
+--- 12. GPT-OSS 20B (OpenRouter) ------------------------------------
+  Name ..................... GPT-OSS 20B (OpenRouter)
+  Provider ................. OpenAI (via OpenRouter)
+  Version .................. 20B-free
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... openai/gpt-oss-20b:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small OpenAI open model.
+
+--- 13. DeepSeek R1 -------------------------------------------------
+  Name ..................... DeepSeek R1
+  Provider ................. DeepSeek (via OpenRouter)
+  Version .................. R1
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... deepseek/deepseek-r1:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Reasoning model, slower but careful.
+
+--- 14. DeepSeek V3 -------------------------------------------------
+  Name ..................... DeepSeek V3
+  Provider ................. DeepSeek (via OpenRouter)
+  Version .................. V3
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... deepseek/deepseek-chat-v3-0324:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. DeepSeek's general chat model.
+
+--- 15. Llama 3.3 70B (OpenRouter) ----------------------------------
+  Name ..................... Llama 3.3 70B (OpenRouter)
+  Provider ................. Meta (via OpenRouter)
+  Version .................. 3.3-70B-free
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... meta-llama/llama-3.3-70b-instruct:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama, free on OpenRouter.
+
+--- 16. Gemma 3 27B -------------------------------------------------
+  Name ..................... Gemma 3 27B
+  Provider ................. Google (via OpenRouter)
+  Version .................. 3-27B
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... google/gemma-3-27b-it:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's open model, 27B.
+
+--- 17. Mistral Small 3.1 -------------------------------------------
+  Name ..................... Mistral Small 3.1
+  Provider ................. Mistral AI (via OpenRouter)
+  Version .................. 3.1-24B
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... mistralai/mistral-small-3.1-24b-instruct:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Mistral's small model.
+
+--- 18. Qwen 3 235B -------------------------------------------------
+  Name ..................... Qwen 3 235B
+  Provider ................. Alibaba (via OpenRouter)
+  Version .................. 3-235B
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... qwen/qwen3-235b-a22b:free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Alibaba's largest Qwen 3.
+
+--- 19. OpenRouter Free Router --------------------------------------
+  Name ..................... OpenRouter Free Router
+  Provider ................. OpenRouter
+  Version .................. auto
+  Adapter .................. openai_compatible
+  API URL .................. https://openrouter.ai/api/v1
+  Model .................... openrouter/free
+  API key name ............. OPENROUTER_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Picks any free model each time (results vary).
+
+##########################################################################
+#  CEREBRAS   (free daily token limit)
+##########################################################################
+
+--- 20. Llama 3.1 8B (Cerebras) -------------------------------------
+  Name ..................... Llama 3.1 8B (Cerebras)
+  Provider ................. Meta (via Cerebras)
+  Version .................. 3.1-8B-cb
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cerebras.ai/v1
+  Model .................... llama3.1-8b
+  API key name ............. CEREBRAS_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small Llama on very fast hardware.
+
+--- 21. Llama 3.3 70B (Cerebras) ------------------------------------
+  Name ..................... Llama 3.3 70B (Cerebras)
+  Provider ................. Meta (via Cerebras)
+  Version .................. 3.3-70B-cb
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cerebras.ai/v1
+  Model .................... llama-3.3-70b
+  API key name ............. CEREBRAS_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama on very fast hardware.
+
+--- 22. GPT-OSS 120B (Cerebras) -------------------------------------
+  Name ..................... GPT-OSS 120B (Cerebras)
+  Provider ................. OpenAI (via Cerebras)
+  Version .................. 120B-cb
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cerebras.ai/v1
+  Model .................... gpt-oss-120b
+  API key name ............. CEREBRAS_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI open model on Cerebras.
+
+--- 23. Qwen 3 32B (Cerebras) ---------------------------------------
+  Name ..................... Qwen 3 32B (Cerebras)
+  Provider ................. Alibaba (via Cerebras)
+  Version .................. 3-32B-cb
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cerebras.ai/v1
+  Model .................... qwen-3-32b
+  API key name ............. CEREBRAS_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Qwen 3 on Cerebras.
+
+##########################################################################
+#  SAMBANOVA   (free, ~20 requests/min)
+##########################################################################
+
+--- 24. Llama 3.3 70B (SambaNova) -----------------------------------
+  Name ..................... Llama 3.3 70B (SambaNova)
+  Provider ................. Meta (via SambaNova)
+  Version .................. 3.3-70B-sn
+  Adapter .................. openai_compatible
+  API URL .................. https://api.sambanova.ai/v1
+  Model .................... Meta-Llama-3.3-70B-Instruct
+  API key name ............. SAMBANOVA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama on SambaNova.
+
+--- 25. DeepSeek V3 (SambaNova) -------------------------------------
+  Name ..................... DeepSeek V3 (SambaNova)
+  Provider ................. DeepSeek (via SambaNova)
+  Version .................. V3-sn
+  Adapter .................. openai_compatible
+  API URL .................. https://api.sambanova.ai/v1
+  Model .................... DeepSeek-V3-0324
+  API key name ............. SAMBANOVA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. DeepSeek chat model on SambaNova.
+
+--- 26. DeepSeek R1 (SambaNova) -------------------------------------
+  Name ..................... DeepSeek R1 (SambaNova)
+  Provider ................. DeepSeek (via SambaNova)
+  Version .................. R1-sn
+  Adapter .................. openai_compatible
+  API URL .................. https://api.sambanova.ai/v1
+  Model .................... DeepSeek-R1
+  API key name ............. SAMBANOVA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Reasoning model on SambaNova.
+
+--- 27. GPT-OSS 120B (SambaNova) ------------------------------------
+  Name ..................... GPT-OSS 120B (SambaNova)
+  Provider ................. OpenAI (via SambaNova)
+  Version .................. 120B-sn
+  Adapter .................. openai_compatible
+  API URL .................. https://api.sambanova.ai/v1
+  Model .................... gpt-oss-120b
+  API key name ............. SAMBANOVA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI open model on SambaNova.
+
+--- 28. Qwen 3 32B (SambaNova) --------------------------------------
+  Name ..................... Qwen 3 32B (SambaNova)
+  Provider ................. Alibaba (via SambaNova)
+  Version .................. 3-32B-sn
+  Adapter .................. openai_compatible
+  API URL .................. https://api.sambanova.ai/v1
+  Model .................... Qwen3-32B
+  API key name ............. SAMBANOVA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Qwen 3 on SambaNova.
+
+##########################################################################
+#  NVIDIA NIM   (free for testing)
+##########################################################################
+
+--- 29. Llama 3.3 70B (NVIDIA) --------------------------------------
+  Name ..................... Llama 3.3 70B (NVIDIA)
+  Provider ................. Meta (via NVIDIA NIM)
+  Version .................. 3.3-70B-nv
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... meta/llama-3.3-70b-instruct
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama on NVIDIA.
+
+--- 30. Nemotron Super 49B ------------------------------------------
+  Name ..................... Nemotron Super 49B
+  Provider ................. NVIDIA (via NVIDIA NIM)
+  Version .................. 49B
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... nvidia/llama-3.3-nemotron-super-49b-v1
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. NVIDIA's tuned Llama model.
+
+--- 31. DeepSeek R1 (NVIDIA) ----------------------------------------
+  Name ..................... DeepSeek R1 (NVIDIA)
+  Provider ................. DeepSeek (via NVIDIA NIM)
+  Version .................. R1-nv
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... deepseek-ai/deepseek-r1
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Reasoning model on NVIDIA.
+
+--- 32. Gemma 3 27B (NVIDIA) ----------------------------------------
+  Name ..................... Gemma 3 27B (NVIDIA)
+  Provider ................. Google (via NVIDIA NIM)
+  Version .................. 3-27B-nv
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... google/gemma-3-27b-it
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's open model on NVIDIA.
+
+--- 33. Phi 4 Mini --------------------------------------------------
+  Name ..................... Phi 4 Mini
+  Provider ................. Microsoft (via NVIDIA NIM)
+  Version .................. 4-mini
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... microsoft/phi-4-mini-instruct
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Microsoft's tiny, fast model.
+
+--- 34. Mistral Small 24B (NVIDIA) ----------------------------------
+  Name ..................... Mistral Small 24B (NVIDIA)
+  Provider ................. Mistral AI (via NVIDIA NIM)
+  Version .................. 24B-nv
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... mistralai/mistral-small-24b-instruct
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Mistral's small model on NVIDIA.
+
+--- 35. GPT-OSS 120B (NVIDIA) ---------------------------------------
+  Name ..................... GPT-OSS 120B (NVIDIA)
+  Provider ................. OpenAI (via NVIDIA NIM)
+  Version .................. 120B-nv
+  Adapter .................. openai_compatible
+  API URL .................. https://integrate.api.nvidia.com/v1
+  Model .................... openai/gpt-oss-120b
+  API key name ............. NVIDIA_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI open model on NVIDIA.
+
+##########################################################################
+#  CLOUDFLARE WORKERS AI   (free 10,000 neurons/day)
+##########################################################################
+
+--- 36. Llama 3.1 8B (Cloudflare) -----------------------------------
+  Name ..................... Llama 3.1 8B (Cloudflare)
+  Provider ................. Meta (via Cloudflare Workers AI)
+  Version .................. 3.1-8B-cf
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/meta/llama-3.1-8b-instruct
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small Llama on Cloudflare.
+
+--- 37. Llama 3.3 70B (Cloudflare) ----------------------------------
+  Name ..................... Llama 3.3 70B (Cloudflare)
+  Provider ................. Meta (via Cloudflare Workers AI)
+  Version .................. 3.3-70B-cf
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/meta/llama-3.3-70b-instruct-fp8-fast
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large Llama on Cloudflare.
+
+--- 38. Mistral 7B --------------------------------------------------
+  Name ..................... Mistral 7B
+  Provider ................. Mistral AI (via Cloudflare Workers AI)
+  Version .................. 7B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/mistral/mistral-7b-instruct-v0.1
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small, older Mistral model.
+
+--- 39. Gemma 3 12B -------------------------------------------------
+  Name ..................... Gemma 3 12B
+  Provider ................. Google (via Cloudflare Workers AI)
+  Version .................. 3-12B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/google/gemma-3-12b-it
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Google's open model, 12B.
+
+--- 40. QwQ 32B -----------------------------------------------------
+  Name ..................... QwQ 32B
+  Provider ................. Alibaba (via Cloudflare Workers AI)
+  Version .................. QwQ-32B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/qwen/qwq-32b
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Alibaba's reasoning model.
+
+--- 41. DeepSeek R1 Distill 32B -------------------------------------
+  Name ..................... DeepSeek R1 Distill 32B
+  Provider ................. DeepSeek (via Cloudflare Workers AI)
+  Version .................. R1-32B
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/deepseek-ai/deepseek-r1-distill-qwen-32b
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Smaller copy of DeepSeek R1.
+
+--- 42. GPT-OSS 120B (Cloudflare) -----------------------------------
+  Name ..................... GPT-OSS 120B (Cloudflare)
+  Provider ................. OpenAI (via Cloudflare Workers AI)
+  Version .................. 120B-cf
+  Adapter .................. openai_compatible
+  API URL .................. https://api.cloudflare.com/client/v4/accounts/YOUR_ACCOUNT_ID/ai/v1
+  Model .................... @cf/openai/gpt-oss-120b
+  API key name ............. CLOUDFLARE_API_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. OpenAI open model on Cloudflare.
+
+##########################################################################
+#  HUGGING FACE   (small free monthly credit)
+##########################################################################
+
+--- 43. Llama 3.1 8B (Hugging Face) ---------------------------------
+  Name ..................... Llama 3.1 8B (Hugging Face)
+  Provider ................. Meta (via Hugging Face)
+  Version .................. 3.1-8B-hf
+  Adapter .................. openai_compatible
+  API URL .................. https://router.huggingface.co/v1
+  Model .................... meta-llama/Llama-3.1-8B-Instruct
+  API key name ............. HF_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Small Llama via Hugging Face.
+
+--- 44. Qwen 2.5 72B ------------------------------------------------
+  Name ..................... Qwen 2.5 72B
+  Provider ................. Alibaba (via Hugging Face)
+  Version .................. 2.5-72B
+  Adapter .................. openai_compatible
+  API URL .................. https://router.huggingface.co/v1
+  Model .................... Qwen/Qwen2.5-72B-Instruct
+  API key name ............. HF_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Large older Qwen model.
+
+--- 45. DeepSeek V3 (Hugging Face) ----------------------------------
+  Name ..................... DeepSeek V3 (Hugging Face)
+  Provider ................. DeepSeek (via Hugging Face)
+  Version .................. V3-hf
+  Adapter .................. openai_compatible
+  API URL .................. https://router.huggingface.co/v1
+  Model .................... deepseek-ai/DeepSeek-V3
+  API key name ............. HF_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. DeepSeek chat via Hugging Face.
+
+--- 46. Gemma 2 9B --------------------------------------------------
+  Name ..................... Gemma 2 9B
+  Provider ................. Google (via Hugging Face)
+  Version .................. 2-9B
+  Adapter .................. openai_compatible
+  API URL .................. https://router.huggingface.co/v1
+  Model .................... google/gemma-2-9b-it
+  API key name ............. HF_TOKEN
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Older small Google open model.
+
+##########################################################################
+#  MISTRAL AI   (free plan NOT certain in 2026)
+##########################################################################
+
+--- 47. Mistral Small -----------------------------------------------
+  Name ..................... Mistral Small
+  Provider ................. Mistral AI
+  Version .................. small
+  Adapter .................. openai_compatible
+  API URL .................. https://api.mistral.ai/v1
+  Model .................... mistral-small-latest
+  API key name ............. MISTRAL_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Mistral's small model (official API).
+
+--- 48. Mistral Large -----------------------------------------------
+  Name ..................... Mistral Large
+  Provider ................. Mistral AI
+  Version .................. large
+  Adapter .................. openai_compatible
+  API URL .................. https://api.mistral.ai/v1
+  Model .................... mistral-large-latest
+  API key name ............. MISTRAL_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Mistral's biggest model.
+
+--- 49. Mistral Nemo ------------------------------------------------
+  Name ..................... Mistral Nemo
+  Provider ................. Mistral AI
+  Version .................. nemo
+  Adapter .................. openai_compatible
+  API URL .................. https://api.mistral.ai/v1
+  Model .................... open-mistral-nemo
+  API key name ............. MISTRAL_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. 12B open model.
+
+--- 50. Codestral ---------------------------------------------------
+  Name ..................... Codestral
+  Provider ................. Mistral AI
+  Version .................. codestral
+  Adapter .................. openai_compatible
+  API URL .................. https://api.mistral.ai/v1
+  Model .................... codestral-latest
+  API key name ............. MISTRAL_API_KEY
+  $ / 1k input tokens ...... 0
+  $ / 1k output tokens ..... 0
+  Description .............. Mistral's coding model (good for SQL task).
+
+##########################################################################
+#  PAID BUT WORKS IN THE FORM TODAY - CLAUDE (needs ANTHROPIC_API_KEY)
+##########################################################################
+
+--- 51. Claude Haiku 5.5 --------------------------------------------
+  Name ..................... Claude Haiku
+  Provider ................. Anthropic
+  Task ..................... (same task for all)
+  Version .................. 5.5
+  Adapter .................. llm - Claude model   (exists today)
+  Endpoint URL ............. (not shown for llm - leave empty)
+  Model .................... claude-haiku-5-5
+  $ / 1k input tokens ...... see anthropic.com/pricing (divide $ per 1M by 1000)
+  $ / 1k output tokens ..... see anthropic.com/pricing
+  Description .............. Fastest, cheapest Claude.
+
+--- 52. Claude Sonnet 5.5 -------------------------------------------
+  Name ..................... Claude Sonnet
+  Provider ................. Anthropic
+  Task ..................... (same task for all)
+  Version .................. 5.5
+  Adapter .................. llm - Claude model   (exists today)
+  Endpoint URL ............. (not shown for llm - leave empty)
+  Model .................... claude-sonnet-5-5
+  $ / 1k input tokens ...... see anthropic.com/pricing (divide $ per 1M by 1000)
+  $ / 1k output tokens ..... see anthropic.com/pricing
+  Description .............. Balanced Claude.
+
+--- 53. Claude Opus 5.5 ---------------------------------------------
+  Name ..................... Claude Opus
+  Provider ................. Anthropic
+  Task ..................... (same task for all)
+  Version .................. 5.5
+  Adapter .................. llm - Claude model   (exists today)
+  Endpoint URL ............. (not shown for llm - leave empty)
+  Model .................... claude-opus-5-5
+  $ / 1k input tokens ...... see anthropic.com/pricing (divide $ per 1M by 1000)
+  $ / 1k output tokens ..... see anthropic.com/pricing
+  Description .............. Very strong Claude.
+
+--- 54. Claude Fable 5.2 --------------------------------------------
+  Name ..................... Claude Fable
+  Provider ................. Anthropic
+  Task ..................... (same task for all)
+  Version .................. 5.2
+  Adapter .................. llm - Claude model   (exists today)
+  Endpoint URL ............. (not shown for llm - leave empty)
+  Model .................... claude-fable-5-2
+  $ / 1k input tokens ...... see anthropic.com/pricing (divide $ per 1M by 1000)
+  $ / 1k output tokens ..... see anthropic.com/pricing
+  Description .............. Most capable Claude.
+
+==========================================================================
+ C. READY-MADE COMPARISONS (register these, add them to one benchmark, run)
+==========================================================================
+
+ One key (Groq):        #1 Llama 3.1 8B, #2 Llama 3.3 70B, #4 GPT-OSS 120B, #6 Qwen 3 32B
+ Size test (Groq):      #1 Llama 3.1 8B  vs  #2 Llama 3.3 70B  vs  #3 Llama 4 Scout
+ OpenAI small vs big:   #5 GPT-OSS 20B  vs  #4 GPT-OSS 120B
+ Company battle:        #8 Gemini Flash, #2 Llama 3.3 70B, #4 GPT-OSS 120B,
+                        #14 DeepSeek V3, #17 Mistral Small 3.1
+ Fastest service:       GPT-OSS 120B on #4 Groq, #22 Cerebras, #27 SambaNova, #35 NVIDIA
+ Reasoning models:      #13 DeepSeek R1, #40 QwQ 32B, #4 GPT-OSS 120B
+ Small & fast:          #33 Phi 4 Mini, #1 Llama 3.1 8B, #9 Gemini Flash-Lite
+ SQL task:              #50 Codestral, #4 GPT-OSS 120B, #14 DeepSeek V3, #6 Qwen 3 32B

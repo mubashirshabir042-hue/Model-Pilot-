@@ -17,7 +17,7 @@ class TaskIn(BaseModel):
 
 
 class AgentIn(BaseModel):
-    task_id: int
+    task_id: int | None = None  # None = general-purpose agent that can join any task's benchmark
     created_by: int
     name: str = Field(min_length=2, max_length=100)
     provider: str = Field(min_length=1, max_length=100)
@@ -26,7 +26,7 @@ class AgentIn(BaseModel):
 
 class VersionIn(BaseModel):
     version_label: str = Field(min_length=1, max_length=30)
-    adapter_type: Literal["simulated", "recorded", "http", "llm"]
+    adapter_type: Literal["simulated", "recorded", "http", "llm", "openai_compatible"]
     endpoint_url: HttpUrl | None = None
     model_name: str | None = None
     config: dict[str, Any] = Field(default_factory=dict)
@@ -40,6 +40,13 @@ class VersionIn(BaseModel):
             raise ValueError("http agents need an endpoint_url")
         if self.adapter_type == "llm" and not self.model_name:
             raise ValueError("llm agents need a model_name")
+        if self.adapter_type == "openai_compatible":
+            from .engine.adapters import valid_key_name
+            if not self.endpoint_url or not self.model_name:
+                raise ValueError("openai_compatible agents need an API URL and a model name")
+            if not valid_key_name(self.config.get("api_key_env")):
+                raise ValueError("API key name must look like GROQ_API_KEY (letters, digits, _ ; "
+                                 "ending in _API_KEY, _KEY or _TOKEN)")
         return self
 
 

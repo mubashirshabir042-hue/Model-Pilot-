@@ -64,7 +64,7 @@ RELATIONSHIPS = [
     ("USERS", "BENCHMARK_RUNS", "TRIGGERS", True, False, "benchmark_runs.triggered_by", "RESTRICT", (1205, 715)),
     ("USERS", "COMPARISONS", "REQUESTS", True, False, "comparisons.requested_by", "RESTRICT", (1175, 995)),
     ("USERS", "QUALITY_SCORES", "REVIEWS", False, False, "quality_scores.scorer_user_id (NULL = automatic)", "SET NULL", (2200, 905)),
-    ("TASKS", "AGENTS", "CATEGORIZES", True, False, "agents.task_id", "RESTRICT", None),
+    ("TASKS", "AGENTS", "CATEGORIZES", False, False, "agents.task_id (NULL = general-purpose, any task)", "RESTRICT", None),
     ("TASKS", "BENCHMARKS", "TYPES", True, False, "benchmarks.task_id", "RESTRICT", (520, 400)),
     ("PROJECTS", "BENCHMARKS", "CONTAINS", True, False, "benchmarks.project_id", "CASCADE", None),
     ("AGENTS", "AGENT_VERSIONS", "HAS_VERSION", True, True, "agent_versions.agent_id", "CASCADE", None),
@@ -115,7 +115,7 @@ ATTRIBUTES = {
 NOTES = {
     "USERS": "email is unique",
     "TASKS": "name is unique",
-    "AGENTS": "unique (task, name)",
+    "AGENTS": "unique (task, name); task optional",
     "AGENT_VERSIONS": "unique (agent, version_label)",
     "BENCHMARKS": "unique (project, name)",
     "BENCHMARK_PARTICIPANTS": "key = (benchmark, version): resolves BENCHMARKS M:N AGENT_VERSIONS",
@@ -427,7 +427,7 @@ def relationship_table() -> str:
                     f"<td><code>{esc(fk)}</code></td><td>{esc(ondel)}</td></tr>")
     mn = ("<tr class='mn'><td></td><td><b>BENCHMARKS</b></td><td class='rel'>PARTICIPATE (via BENCHMARK_PARTICIPANTS)</td>"
           "<td><b>AGENT_VERSIONS</b></td><td class='c'>M : N</td><td>resolved by relationships 10 and 11</td>"
-          "<td><code>PRIMARY KEY (benchmark_id, version_id)</code></td><td>trigger: same task only</td></tr>"
+          "<td><code>PRIMARY KEY (benchmark_id, version_id)</code></td><td>trigger: same task only (any-task agents may join all)</td></tr>"
           "<tr class='mn'><td></td><td><b>COMPARISONS</b></td><td class='rel'>RANK (via COMPARISON_RANKINGS)</td>"
           "<td><b>AGENT_VERSIONS</b></td><td class='c'>M : N</td><td>resolved by relationships 22 and 23</td>"
           "<td><code>PRIMARY KEY (comparison_id, version_id)</code></td><td>unique rank per comparison</td></tr>")
